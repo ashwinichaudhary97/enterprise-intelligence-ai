@@ -1,0 +1,60 @@
+# Engineering Failure Log
+
+## Notebook artifact availability
+
+**Observed failure:** Previously generated corpus artifacts
+could not be reliably located through notebook-output
+dependencies.
+
+**Resolution:** Reusable artifacts were downloaded and
+uploaded as a private Kaggle dataset, then attached directly
+to subsequent notebooks.
+
+**Verified outcome:** All 20,000 documents and development
+evidence identifiers were loaded successfully.
+
+## Dense-only chunking selection
+
+**Observed failure:** The source-aware strategy selected
+during dense retrieval evaluation did not retain its
+advantage under sparse and hybrid retrieval.
+
+**Resolution:** Fixed, recursive and source-aware chunking
+were compared using the same development questions and
+weighted hybrid configuration.
+
+**Verified outcome:** Fixed chunking achieved 87.3930%
+Recall@5 compared with 84.4651% for source-aware chunking,
+while requiring fewer indexed chunks.
+
+## Cross-encoder reranking regression
+
+**Observed failure:** Full MiniLM reranking reduced
+weighted hybrid Recall@5 from 87.3930% to 81.9891%.
+
+**Resolution:** Conservative rank fusion was evaluated,
+but also slightly reduced the primary metric.
+
+**Verified outcome:** The original weighted hybrid ranking
+was retained without default reranking. The precise cause
+of the reranking regression was not isolated.
+
+## LLM provider access and rate limits
+
+**Observed failure:** Gemini generation requests returned
+HTTP 404 despite successful model metadata access.
+The underlying cause was not established.
+
+Qubrid subsequently returned HTTP 429 after nine successful
+rewrite requests.
+
+**Resolution:** Generation switched to GPT-OSS-120B through
+Qubrid. Completed requests were recovered from checkpoints,
+and remaining requests were paced at 15-second intervals.
+
+**Verified outcome:** All 44 planned rewrites completed,
+and all 329 development questions were evaluated without
+repeating successful rewrite requests.
+
+Recall@5 reached 88.0009%. Production quota and concurrent
+request capacity were not established.

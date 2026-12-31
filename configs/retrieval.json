@@ -1,0 +1,79 @@
+{
+  "configuration_version": "1.0",
+  "corpus": {
+    "document_count": 20000,
+    "chunk_count": 85160
+  },
+  "chunking": {
+    "strategy": "fixed_token",
+    "chunk_size": 384,
+    "chunk_overlap": 64,
+    "tokenizer": "BAAI/bge-base-en-v1.5"
+  },
+  "dense_retrieval": {
+    "model": "BAAI/bge-base-en-v1.5",
+    "dimensions": 768,
+    "normalize_embeddings": true,
+    "collection": "eiai_dense_fixed_v1",
+    "query_instruction": "Represent this sentence for searching relevant passages: "
+  },
+  "sparse_retrieval": {
+    "model": "Qdrant/bm25",
+    "collection": "eiai_sparse_fixed_384_v1",
+    "vector_name": "bm25",
+    "idf_modifier": true
+  },
+  "fusion": {
+    "method": "weighted_rrf",
+    "rrf_k": 60,
+    "bm25_weight": 0.9,
+    "dense_weight": 0.1,
+    "candidate_pool": 100
+  },
+  "metadata_filtering": {
+    "automatic_enabled": false,
+    "explicit_filter_supported": true,
+    "production_verification_pending": true
+  },
+  "reranking": {
+    "enabled_by_default": false,
+    "evaluated_model": "cross-encoder/ms-marco-MiniLM-L-6-v2"
+  },
+  "query_rewriting": {
+    "configurable": true,
+    "provider": "Qubrid",
+    "model": "openai/gpt-oss-120b",
+    "activation": {
+      "top_document_count": 10,
+      "maximum_document_overlap": 0
+    },
+    "reasoning_effort": "low",
+    "temperature": 0,
+    "max_completion_tokens": 1024,
+    "original_ranking_weight": 0.5,
+    "rewritten_ranking_weight": 0.5,
+    "rrf_k": 60,
+    "candidate_pool": 100,
+    "fallback": "original_retrieval",
+    "production_default_pending": true
+  },
+  "context_selection": {
+    "strategy": "rank_ordered",
+    "exact_content_deduplication": true,
+    "document_diversity_enabled": false,
+    "token_budget_estimate": 4096,
+    "max_chunks": 12,
+    "tokenizer_basis": "BAAI/bge-base-en-v1.5",
+    "estimated_overhead_per_chunk": 16
+  },
+  "evaluation": {
+    "development_questions": 329,
+    "primary_metric": "recall_at_5",
+    "heldout_questions_used": 0,
+    "ranking_unit": "unique_document",
+    "retrieval_unit": "chunk"
+  },
+  "security": {
+    "production_acl_implementation_pending": true
+  }
+}

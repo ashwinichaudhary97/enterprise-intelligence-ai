@@ -286,3 +286,132 @@ The additional offline processing and vector storage were accepted in exchange f
 ### Limitations
 
 Semantic and conflicting-information retrieval declined despite the aggregate improvement. Structural segmentation and Gmail normalization effects were not isolated. Latency measurements were collected in separate runs. Document coverage checks did not establish character-level preservation. Held-out questions were not evaluated.
+
+
+## Hybrid retrieval and final retrieval selection
+
+The source-aware chunking strategy initially selected during
+dense retrieval evaluation was superseded by fixed 384-token
+chunking after sparse and hybrid retrieval comparisons.
+
+BM25 sparse vectors were generated using Qdrant/bm25 through
+FastEmbed. Separate dense and sparse collections retained
+matching chunk identifiers. Native IDF weighting was enabled.
+
+Dense and sparse branches each returned up to 100 chunks.
+Reciprocal rank fusion used k=60 and retained at most 100
+unique candidate chunks. Document-level metrics were calculated
+after deduplicating ranked document identifiers.
+
+### Retrieval development results
+
+All results used the same 329 development questions with
+explicit evidence identifiers.
+
+| Configuration | Recall@5 | Recall@100 |
+|---|---:|---:|
+| Fixed dense baseline | 65.7349% | 82.2407% |
+| Source-aware dense | 68.0846% | 86.2228% |
+| Fixed BM25 | 87.0114% | 97.0109% |
+| Fixed equal-weight hybrid | 79.1881% | 97.1781% |
+| Source-aware weighted hybrid | 84.4651% | 96.5972% |
+| Recursive weighted hybrid | 84.1311% | 96.5398% |
+| Fixed weighted hybrid | 87.3930% | 97.0109% |
+| Full reranking of weighted hybrid | 81.9891% | 97.0109% |
+| Conservative reranking | 87.2410% | 97.0109% |
+| Conditional query rewriting | 88.0009% | 97.2541% |
+
+Weighted fusion used 90% BM25 and 10% dense ranking weight.
+A 95:5 alternative was also evaluated on source-aware chunks.
+
+The selected fixed-token configuration contained 85,160 chunks.
+The 90:10 weighting strongly favored lexical retrieval;
+with full sparse candidate pools, dense contributions primarily
+reordered sparse candidates rather than introducing dense-only
+candidates.
+
+Automatic metadata filtering produced no activations under
+the evaluated rule and was not adopted. Explicit source
+filtering remained an application capability requiring
+production verification.
+
+Full MiniLM cross-encoder reranking reduced Recall@5.
+Conservative fusion of original and reranked rankings also
+slightly reduced the primary metric. Reranking was therefore
+not enabled by default.
+
+### Conditional query rewriting
+
+Rewriting activated when the dense and sparse top-ten unique
+document rankings had no overlap. The rule activated for
+44 of 329 questions without consulting evidence labels.
+
+Qubrid GPT-OSS-120B generated rewritten search queries.
+Original and rewritten candidate rankings were combined
+using equal-weight reciprocal rank fusion.
+
+Recall@5 increased from 87.3930% to 88.0009%.
+Three questions improved, one degraded, and 325 were unchanged.
+The activated subset improved from 64.0152% to 68.5606%.
+
+The completed evaluation recorded 8,859 input tokens and
+2,280 completion tokens, including reported reasoning tokens.
+Activated additional latency was approximately 1.393 seconds
+at p50 and 1.741 seconds at p95.
+
+Provider rate limits required checkpoint recovery and paced
+requests. Resumed wall-clock duration was not interpreted as
+production latency. Historical failed-call token usage was
+not established.
+
+Rewriting was retained as a configurable quality enhancement.
+Its production default remained dependent on hosted performance
+and provider availability.
+
+### Retrieval failures and context selection
+
+Complete top-five evidence was retrieved for 275 questions.
+The remaining questions included 21 ranking failures,
+19 partial-evidence cases and 14 candidate retrieval failures.
+
+Multi-document Recall@5 reached 82.3431%, while complete
+top-five evidence coverage reached 60%.
+
+Context selection used ranked chunks, whitespace-normalized
+exact content deduplication, a maximum of 12 chunks and an
+estimated 4,096-token budget. Token counts were based on
+the BGE tokenizer with a 16-token allowance per chunk.
+
+| Context configuration | Document recall | Document precision | Complete evidence |
+|---|---:|---:|---:|
+| Dense ranked | 71.1245% | 13.4949% | 65.9574% |
+| Hybrid ranked | 89.6659% | 19.2597% | 86.6261% |
+| Rewrite ranked | 89.9319% | 19.2672% | 86.9301% |
+| Rewrite diverse | 90.0078% | 17.5734% | 87.2340% |
+
+Rank-ordered context selection was retained because diversity
+provided marginal document recall gains while reducing
+document precision.
+
+Multi-document complete context evidence increased from
+43.0769% for dense retrieval to 72.3077% for rewrite-ranked
+retrieval.
+
+These document-level context metrics were evidence-coverage
+proxies, not answer-level RAGAS context metrics. Non-gold
+documents were potential distractors rather than confirmed
+irrelevant or hard-negative documents.
+
+### Evaluation limitations
+
+The results represented development-set experiments, not
+held-out or production performance. The corpus subset included
+benchmark evidence, and the question split was not document
+disjoint.
+
+Production ACL enforcement, live end-to-end latency and
+answer reliability were not established by these experiments.
+
+Aggregate results were preserved in
+`evaluation/retrieval_development.json`, with the selected
+configuration in `configs/retrieval.json`.

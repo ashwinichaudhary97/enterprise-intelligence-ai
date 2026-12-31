@@ -1,0 +1,151 @@
+{
+  "retrieval": {
+    "recall_at_5": {
+      "dense_baseline": 0.6573491099,
+      "weighted_hybrid": 0.8739301394,
+      "conditional_rewrite": 0.8800091668,
+      "absolute_improvement_pp": 22.2660056931
+    },
+    "recall_at_10": {
+      "dense_baseline": 0.7154665412,
+      "weighted_hybrid": 0.8974863704,
+      "conditional_rewrite": 0.9001459449,
+      "absolute_improvement_pp": 18.4679403677
+    },
+    "recall_at_20": {
+      "dense_baseline": 0.7591342211,
+      "weighted_hybrid": 0.9313600618,
+      "conditional_rewrite": 0.9295363535,
+      "absolute_improvement_pp": 17.0402132484
+    },
+    "recall_at_100": {
+      "dense_baseline": 0.8224067641,
+      "weighted_hybrid": 0.9701090365,
+      "conditional_rewrite": 0.9725406475,
+      "absolute_improvement_pp": 15.013388334
+    },
+    "precision_at_5": {
+      "dense_baseline": 0.1896656535,
+      "weighted_hybrid": 0.2510638298,
+      "conditional_rewrite": 0.2522796353,
+      "absolute_improvement_pp": 6.2613981763
+    },
+    "precision_at_10": {
+      "dense_baseline": 0.1063829787,
+      "weighted_hybrid": 0.1334346505,
+      "conditional_rewrite": 0.1334346505,
+      "absolute_improvement_pp": 2.7051671733
+    },
+    "ndcg_at_5": {
+      "dense_baseline": 0.6173465672,
+      "weighted_hybrid": 0.8251081104,
+      "conditional_rewrite": 0.8274455136,
+      "absolute_improvement_pp": 21.0098946422
+    },
+    "ndcg_at_10": {
+      "dense_baseline": 0.6335822429,
+      "weighted_hybrid": 0.8290203771,
+      "conditional_rewrite": 0.8300410437,
+      "absolute_improvement_pp": 19.6458800827
+    },
+    "mrr_at_5": {
+      "dense_baseline": 0.6304964539,
+      "weighted_hybrid": 0.8211752786,
+      "conditional_rewrite": 0.8221884498,
+      "absolute_improvement_pp": 19.1691995948
+    },
+    "mrr_at_10": {
+      "dense_baseline": 0.6364874319,
+      "weighted_hybrid": 0.8236358373,
+      "conditional_rewrite": 0.8240459304,
+      "absolute_improvement_pp": 18.7558498577
+    },
+    "hit_rate_at_5": {
+      "dense_baseline": 0.7082066869,
+      "weighted_hybrid": 0.9027355623,
+      "conditional_rewrite": 0.9088145897,
+      "absolute_improvement_pp": 20.0607902736
+    },
+    "complete_evidence_coverage_at_5": {
+      "dense_baseline": 0.6018237082,
+      "weighted_hybrid": 0.829787234,
+      "conditional_rewrite": 0.8358662614,
+      "absolute_improvement_pp": 23.4042553191
+    }
+  },
+  "context": {
+    "dense_ranked": {
+      "context_document_recall": 0.7112449945,
+      "context_document_precision": 0.1349489248,
+      "context_complete_evidence": 0.6595744681,
+      "context_hit_rate": 0.7568389058,
+      "context_token_estimate": 4013.8844984802,
+      "context_chunk_count": 10.7386018237,
+      "context_document_count": 8.9209726444
+    },
+    "hybrid_ranked": {
+      "context_document_recall": 0.8966589473,
+      "context_document_precision": 0.1925965035,
+      "context_complete_evidence": 0.8662613982,
+      "context_hit_rate": 0.9179331307,
+      "context_token_estimate": 3995.4498480243,
+      "context_chunk_count": 10.3617021277,
+      "context_document_count": 7.9392097264
+    },
+    "rewrite_ranked": {
+      "context_document_recall": 0.8993185217,
+      "context_document_precision": 0.1926724913,
+      "context_complete_evidence": 0.8693009119,
+      "context_hit_rate": 0.9209726444,
+      "context_token_estimate": 3995.2765957447,
+      "context_chunk_count": 10.367781155,
+      "context_document_count": 7.9270516717
+    },
+    "rewrite_diverse": {
+      "context_document_recall": 0.9000784002,
+      "context_document_precision": 0.1757344395,
+      "context_complete_evidence": 0.8723404255,
+      "context_hit_rate": 0.9209726444,
+      "context_token_estimate": 3993.1489361702,
+      "context_chunk_count": 10.3313069909,
+      "context_document_count": 8.2553191489
+    }
+  },
+  "multi_document_context": {
+    "dense_ranked": {
+      "context_document_recall": 0.6923015873,
+      "context_complete_evidence": 0.4307692308,
+      "context_document_precision": 0.3434221334,
+      "context_document_count": 7.5230769231
+    },
+    "hybrid_ranked": {
+      "context_document_recall": 0.8769352869,
+      "context_complete_evidence": 0.7230769231,
+      "context_document_precision": 0.4937617938,
+      "context_document_count": 6.5538461538
+    },
+    "rewrite_diverse": {
+      "context_document_recall": 0.8788583639,
+      "context_complete_evidence": 0.7384615385,
+      "context_document_precision": 0.4392984793,
+      "context_document_count": 7.1692307692
+    },
+    "rewrite_ranked": {
+      "context_document_recall": 0.87501221,
+      "context_complete_evidence": 0.7230769231,
+      "context_document_precision": 0.4913375513,
+      "context_document_count": 6.5846153846
+    }
+  },
+  "selected_context_strategy": "rank_ordered",
+  "selection_rationale": "Diversity-aware selection produced marginal document recall gains but reduced document precision. Rank-ordered selection retained.",
+  "limitations": [
+    "Development-set results only.",
+    "Corpus selection included benchmark evidence.",
+    "Context document metrics are coverage proxies.",
+    "Non-gold documents are not confirmed negatives.",
+    "Live end-to-end latency was not measured.",
+    "Provider rate limits affected rewrite evaluation.",
+    "Production ACL verification remains pending."
+  ]
+}
