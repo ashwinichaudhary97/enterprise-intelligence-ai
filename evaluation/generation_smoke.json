@@ -1,0 +1,37 @@
+{
+  "evaluation_type": "functional_smoke_test",
+  "split": "development",
+  "model": "openai/gpt-oss-120b",
+  "provider": "Qubrid",
+  "selection": "first sorted question ID per selected category",
+  "context_strategy": "rewrite_ranked",
+  "questions_evaluated": 8,
+  "heldout_questions_used": 0,
+  "completed_api_requests": 8,
+  "response_status_counts": {
+    "validation_failed": 1,
+    "answered": 5,
+    "insufficient_evidence": 2
+  },
+  "response_validation_pass_rate": 0.875,
+  "generation_latency_ms": {
+    "p50": 1308.38,
+    "p95": 2173.83
+  },
+  "reported_tokens": {
+    "input_total": 39691,
+    "completion_total": 1386,
+    "input_mean": 4961.375,
+    "completion_mean": 173.25
+  },
+  "observed_validation_failure": {
+    "question_id": "qst_0002",
+    "reason": "Answer contains no citations."
+  },
+  "limitations": [
+    "Small functional smoke test, not a quality benchmark.",
+    "Reference validity did not establish citation correctness.",
+    "Abstention accuracy and answer correctness were not measured.",
+    "Generation latency excluded retrieval and request pacing."
+  ]
+}

@@ -58,3 +58,20 @@ repeating successful rewrite requests.
 
 Recall@5 reached 88.0009%. Production quota and concurrent
 request capacity were not established.
+
+
+## Missing citations in generated response
+
+**Observed failure:** One of eight grounded generation
+responses failed validation because required citations
+were absent.
+
+**Observed impact:** The response could not be returned
+as a validated answer.
+
+**Containment:** The citation validator rejected the
+response and withheld the generated answer.
+
+**Current status:** The failure was contained, but its
+underlying generation cause and recovery behavior
+remained unverified.

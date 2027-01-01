@@ -415,3 +415,51 @@ answer reliability were not established by these experiments.
 Aggregate results were preserved in
 `evaluation/retrieval_development.json`, with the selected
 configuration in `configs/retrieval.json`.
+
+
+## Grounded answer generation smoke test
+
+Eight development questions were selected using the first
+sorted question identifier from each of eight question
+categories. Prepared rewrite-ranked contexts were used.
+
+GPT-OSS-120B was accessed through Qubrid with temperature
+zero, low reasoning effort and a maximum completion budget
+of 2,048 tokens.
+
+The generation prompt required evidence-grounded answers,
+source references, explicit conflict handling and
+acknowledgment of insufficient evidence.
+
+Responses were parsed as structured JSON. Citation references
+were checked against the supplied evidence identifiers.
+Answered and partial responses required citations.
+
+| Metric | Result |
+|---|---:|
+| Completed API requests | 8 |
+| Answered | 5 |
+| Insufficient evidence | 2 |
+| Validation failed | 1 |
+| Response validation pass rate | 87.50% |
+| Generation p50 (ms) | 1308.38 |
+| Generation p95 (ms) | 2173.83 |
+| Reported input tokens | 39691 |
+| Reported completion tokens | 1386 |
+
+One response failed validation because citations were absent.
+The invalid answer was withheld.
+
+One insufficient-evidence response contained a partial
+answer, indicating a limitation in response-status
+classification.
+
+Generation latency excluded retrieval and inter-request
+pacing. The small smoke test did not establish representative
+latency, faithfulness, answer correctness, citation support
+or abstention accuracy.
+
+No held-out questions were used during this experiment.
+
+Aggregate results were preserved in
+`evaluation/generation_smoke.json`.
