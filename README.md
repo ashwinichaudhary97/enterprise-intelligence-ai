@@ -55,6 +55,19 @@ and token-budgeted evidence selection.
 
 ![Retrieval engineering progression](docs/assets/retrieval_progression.svg)
 
+### Main retrieval ablation
+
+| Configuration | R@5 | P@5 | MRR@10 | nDCG@10 |
+|---|---:|---:|---:|---:|
+| Dense (Fixed 384, baseline) | 65.73 | 18.97 | 63.65 | 63.36 |
+| Dense (Recursive 384) | 61.72 | 17.99 | 60.36 | 60.02 |
+| Dense (Source-aware 384) | 68.08 | 19.51 | 63.98 | 63.78 |
+| BM25 (Fixed 384) | 87.01 | 24.56 | 82.40 | 82.95 |
+| Hybrid | 87.39 | 25.11 | 82.36 | 82.90 |
+| **Hybrid + Rewrite** | **88.00** | **25.23** | **82.40** | **83.00** |
+
+Scores are expressed on a 0-100 scale. Hybrid uses weighted reciprocal rank fusion; Hybrid + Rewrite adds conditional query rewriting. See the [expanded retrieval ablation](#final-retrieval-ablation) for detailed configurations and available latency measurements.
+
 Retrieval measurements are based on 329 explicit-evidence
 development questions. Structural validation measures response
 format and citation-reference validity, not semantic correctness.
