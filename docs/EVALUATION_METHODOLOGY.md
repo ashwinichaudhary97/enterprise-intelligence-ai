@@ -503,3 +503,33 @@ relevance benchmarks. Citation fixtures established reference
 authorization, not semantic citation correctness. Permission
 assignments were simulated, and the measured results apply only to
 the tested scenarios.
+
+## Consolidated development generation
+
+Generation used GPT-OSS-120B with medium reasoning effort,
+temperature zero and a maximum completion budget of 2,048
+tokens. Context selection used a 4,096-token estimated budget
+and a maximum of 12 chunks.
+
+The development evaluation retained 235 completed responses:
+214 explicit-evidence questions and 21 special-category
+questions. Sequential sampling was supplemented with targeted
+category sampling. Eight responses originated from prompt
+development and were separately identified.
+
+Citation normalization standardized supported reference
+formats without inventing citation identifiers or attaching
+citations to unsupported claims. Invalid responses were
+retained as failures.
+
+Generation latency excluded retrieval and request pacing.
+Structural validation did not establish factual correctness,
+faithfulness or citation support.
+
+The special-category retrieval experiment used reversed
+fusion weights relative to the selected configuration.
+Its results were retained as exploratory observations rather
+than a controlled measurement of the selected pipeline.
+
+Semantic evaluation remained pending. The held-out split
+was not used during this development stage.

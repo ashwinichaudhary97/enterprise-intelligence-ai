@@ -112,7 +112,7 @@ def build_messages(question, evidence):
     ]
 
 
-def normalize_citations(answer):
+def _normalize_original_citations(answer):
     """Canonicalize explicit citation formatting variants.
 
     Never invent references or infer citation support.
@@ -144,6 +144,25 @@ def normalize_citations(answer):
         replace_group,
         answer,
     )
+
+
+def normalize_citations(answer: str) -> str:
+    answer = _normalize_original_citations(answer)
+
+    # Normalize only complete, recognizable citation groups.
+    # Do not convert bare references or invent citation placement.
+    spacing = r"[\s\u200b\u200c\u200d\ufeff]*"
+    reference = r"S[1-9]\d*"
+
+    pattern = (
+        r"\[" + spacing + reference + spacing + r"(?:," + spacing + reference + spacing + r")*\]"
+    )
+
+    def replace_group(match):
+        references = re.findall(reference, match.group(0))
+        return "".join(f"[{ref}]" for ref in references)
+
+    return re.sub(pattern, replace_group, answer)
 
 
 def parse_response(raw_response, evidence):

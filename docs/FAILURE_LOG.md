@@ -75,3 +75,16 @@ response and withheld the generated answer.
 **Current status:** The failure was contained, but its
 underlying generation cause and recovery behavior
 remained unverified.
+
+## Special-category retrieval configuration mismatch
+
+The special-category generation experiment used dense and
+sparse fusion weights of 0.9 and 0.1 respectively, reversing
+the selected sparse-dominant configuration.
+
+The discrepancy affected 21 development responses.
+Its impact on semantic answer quality was not measured.
+
+The responses were retained with an explicit methodological
+limitation. They were excluded from claims of controlled
+evaluation of the selected retrieval configuration.

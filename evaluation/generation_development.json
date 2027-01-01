@@ -1,0 +1,267 @@
+{
+  "development_generation_complete": true,
+  "model": "openai/gpt-oss-120b",
+  "reasoning_effort": "medium",
+  "development_split_questions": 350,
+  "completed_responses": 235,
+  "provider_blocked_questions": 1,
+  "intentionally_ungenerated_questions": 114,
+  "prompt_development_cases": 8,
+  "heldout_questions_used": 0,
+  "overall": {
+    "questions": 235,
+    "statuses": {
+      "answered": 194,
+      "insufficient_evidence": 17,
+      "partial": 13,
+      "validation_failed": 11
+    },
+    "structural_validation_passed": 224,
+    "structural_validation_rate": 0.9531914893617022,
+    "generation_latency_p50_ms": 2963.229788000035,
+    "generation_latency_p95_ms": 6594.867108400056,
+    "input_tokens_total": 1174493,
+    "average_input_tokens": 4997.842553191489,
+    "completion_tokens_total": 122003,
+    "average_completion_tokens": 519.1617021276596,
+    "reasoning_tokens_total": 72878,
+    "average_reasoning_tokens": 310.11914893617023
+  },
+  "excluding_prompt_development_cases": {
+    "questions": 227,
+    "statuses": {
+      "insufficient_evidence": 17,
+      "answered": 187,
+      "partial": 12,
+      "validation_failed": 11
+    },
+    "structural_validation_passed": 216,
+    "structural_validation_rate": 0.9515418502202643,
+    "generation_latency_p50_ms": 2963.229788000035,
+    "generation_latency_p95_ms": 6639.35079960006,
+    "input_tokens_total": 1133730,
+    "average_input_tokens": 4994.405286343613,
+    "completion_tokens_total": 117525,
+    "average_completion_tokens": 517.7312775330397,
+    "reasoning_tokens_total": 70183,
+    "average_reasoning_tokens": 309.1762114537445
+  },
+  "by_category": {
+    "basic": {
+      "questions": 121,
+      "statuses": {
+        "answered": 112,
+        "insufficient_evidence": 3,
+        "partial": 3,
+        "validation_failed": 3
+      },
+      "structural_validation_passed": 118,
+      "structural_validation_rate": 0.9752066115702479,
+      "generation_latency_p50_ms": 2398.450335999769,
+      "generation_latency_p95_ms": 5331.690761000118,
+      "input_tokens_total": 602396,
+      "average_input_tokens": 4978.479338842975,
+      "completion_tokens_total": 47470,
+      "average_completion_tokens": 392.31404958677683,
+      "reasoning_tokens_total": 27774,
+      "average_reasoning_tokens": 229.53719008264463
+    },
+    "completeness": {
+      "questions": 5,
+      "statuses": {
+        "answered": 2,
+        "validation_failed": 3
+      },
+      "structural_validation_passed": 2,
+      "structural_validation_rate": 0.4,
+      "generation_latency_p50_ms": 5484.768628999973,
+      "generation_latency_p95_ms": 10878.535458200031,
+      "input_tokens_total": 25892,
+      "average_input_tokens": 5178.4,
+      "completion_tokens_total": 6065,
+      "average_completion_tokens": 1213.0,
+      "reasoning_tokens_total": 2570,
+      "average_reasoning_tokens": 514.0
+    },
+    "conflicting_info": {
+      "questions": 5,
+      "statuses": {
+        "answered": 5
+      },
+      "structural_validation_passed": 5,
+      "structural_validation_rate": 1.0,
+      "generation_latency_p50_ms": 2963.229788000035,
+      "generation_latency_p95_ms": 3880.7021787999474,
+      "input_tokens_total": 25080,
+      "average_input_tokens": 5016.0,
+      "completion_tokens_total": 1864,
+      "average_completion_tokens": 372.8,
+      "reasoning_tokens_total": 1113,
+      "average_reasoning_tokens": 222.6
+    },
+    "constrained": {
+      "questions": 5,
+      "statuses": {
+        "answered": 5
+      },
+      "structural_validation_passed": 5,
+      "structural_validation_rate": 1.0,
+      "generation_latency_p50_ms": 5072.371754999949,
+      "generation_latency_p95_ms": 6265.938000400001,
+      "input_tokens_total": 25228,
+      "average_input_tokens": 5045.6,
+      "completion_tokens_total": 4063,
+      "average_completion_tokens": 812.6,
+      "reasoning_tokens_total": 2094,
+      "average_reasoning_tokens": 418.8
+    },
+    "high_level": {
+      "questions": 7,
+      "statuses": {
+        "answered": 7
+      },
+      "structural_validation_passed": 7,
+      "structural_validation_rate": 1.0,
+      "generation_latency_p50_ms": 4311.793727999884,
+      "generation_latency_p95_ms": 6468.3871707001335,
+      "input_tokens_total": 34861,
+      "average_input_tokens": 4980.142857142857,
+      "completion_tokens_total": 4715,
+      "average_completion_tokens": 673.5714285714286,
+      "reasoning_tokens_total": 2740,
+      "average_reasoning_tokens": 391.42857142857144
+    },
+    "info_not_found": {
+      "questions": 14,
+      "statuses": {
+        "partial": 5,
+        "insufficient_evidence": 9
+      },
+      "structural_validation_passed": 14,
+      "structural_validation_rate": 1.0,
+      "generation_latency_p50_ms": 3394.6120260002317,
+      "generation_latency_p95_ms": 5057.177167150121,
+      "input_tokens_total": 71236,
+      "average_input_tokens": 5088.285714285715,
+      "completion_tokens_total": 6446,
+      "average_completion_tokens": 460.42857142857144,
+      "reasoning_tokens_total": 4492,
+      "average_reasoning_tokens": 320.85714285714283
+    },
+    "intra_document_reasoning": {
+      "questions": 5,
+      "statuses": {
+        "partial": 1,
+        "answered": 4
+      },
+      "structural_validation_passed": 5,
+      "structural_validation_rate": 1.0,
+      "generation_latency_p50_ms": 2978.842400000076,
+      "generation_latency_p95_ms": 3728.7707967999722,
+      "input_tokens_total": 24979,
+      "average_input_tokens": 4995.8,
+      "completion_tokens_total": 2029,
+      "average_completion_tokens": 405.8,
+      "reasoning_tokens_total": 1460,
+      "average_reasoning_tokens": 292.0
+    },
+    "miscellaneous": {
+      "questions": 5,
+      "statuses": {
+        "answered": 5
+      },
+      "structural_validation_passed": 5,
+      "structural_validation_rate": 1.0,
+      "generation_latency_p50_ms": 2574.6806270001343,
+      "generation_latency_p95_ms": 3580.98219479989,
+      "input_tokens_total": 25572,
+      "average_input_tokens": 5114.4,
+      "completion_tokens_total": 1554,
+      "average_completion_tokens": 310.8,
+      "reasoning_tokens_total": 1087,
+      "average_reasoning_tokens": 217.4
+    },
+    "project_related": {
+      "questions": 5,
+      "statuses": {
+        "answered": 4,
+        "validation_failed": 1
+      },
+      "structural_validation_passed": 4,
+      "structural_validation_rate": 0.8,
+      "generation_latency_p50_ms": 6315.715242999886,
+      "generation_latency_p95_ms": 6875.664894399915,
+      "input_tokens_total": 25749,
+      "average_input_tokens": 5149.8,
+      "completion_tokens_total": 4927,
+      "average_completion_tokens": 985.4,
+      "reasoning_tokens_total": 2158,
+      "average_reasoning_tokens": 431.6
+    },
+    "semantic": {
+      "questions": 63,
+      "statuses": {
+        "answered": 50,
+        "insufficient_evidence": 5,
+        "validation_failed": 4,
+        "partial": 4
+      },
+      "structural_validation_passed": 59,
+      "structural_validation_rate": 0.9365079365079365,
+      "generation_latency_p50_ms": 4015.1777370000445,
+      "generation_latency_p95_ms": 8879.99121299997,
+      "input_tokens_total": 313500,
+      "average_input_tokens": 4976.190476190476,
+      "completion_tokens_total": 42870,
+      "average_completion_tokens": 680.4761904761905,
+      "reasoning_tokens_total": 27390,
+      "average_reasoning_tokens": 434.76190476190476
+    }
+  },
+  "special_category_summary": {
+    "planned_questions": 21,
+    "completed_questions": 21,
+    "provider_blocked_questions": 0,
+    "remaining_questions": 0,
+    "statuses": {
+      "answered": 7,
+      "partial": 5,
+      "insufficient_evidence": 9
+    },
+    "by_category": {
+      "info_not_found": {
+        "completed": 14,
+        "statuses": {
+          "partial": 5,
+          "insufficient_evidence": 9
+        }
+      },
+      "high_level": {
+        "completed": 7,
+        "statuses": {
+          "answered": 7
+        }
+      }
+    },
+    "rewrite_activations": 7,
+    "rewrites_applied": 6,
+    "api_attempts_this_run": 28,
+    "runtime_seconds": 409.59,
+    "heldout_questions_used": 0,
+    "stopped_reason": null
+  },
+  "limitations": [
+    "Development results are not held-out results.",
+    "Sequential sampling was category-imbalanced.",
+    "Targeted sampling improved category coverage.",
+    "The sample is not representative.",
+    "Eight prompt-development responses were reused.",
+    "Structural validation is not answer correctness.",
+    "Citation reference validity is not citation support.",
+    "Generation latency excludes retrieval and pacing.",
+    "Special-category retrieval was unrestricted.",
+    "Special-category rewrite prompt was restated.",
+    "Semantic evaluation remains pending.",
+    "The 21 special-category development responses used reversed fusion weights (dense 0.9, sparse 0.1) instead of the selected configuration (dense 0.1, sparse 0.9). These responses were retained as exploratory development results and were not treated as a controlled evaluation of the selected retrieval configuration."
+  ]
+}

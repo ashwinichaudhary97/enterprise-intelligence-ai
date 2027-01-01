@@ -275,3 +275,31 @@ deployment hardening and natural-language secure generation remain
 pending.
 
 Detailed results: [Security verification](evaluation/security_verification.json).
+
+## Development generation results
+
+The development generation stage produced 235 responses
+across ten question categories using GPT-OSS-120B.
+
+| Measurement | Result |
+|---|---:|
+| Completed responses | 235 |
+| Structural validation | 95.32% (224/235) |
+| Answered | 194 |
+| Partial | 13 |
+| Insufficient evidence | 17 |
+| Validation failures | 11 |
+| Generation latency p50 | 2.96 s |
+| Generation latency p95 | 6.59 s |
+| Mean input tokens | 4,997.84 |
+| Mean completion tokens | 519.16 |
+
+One additional request was blocked by the provider.
+The remaining 114 development questions were intentionally
+not generated.
+
+Structural validation measured output format and citation
+reference validity, not semantic correctness. The development
+sample was category-imbalanced and included eight reused
+prompt-development cases and 21 exploratory special-category
+responses. No held-out questions were used.
