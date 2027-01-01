@@ -1,0 +1,19 @@
+{
+  "reference_model": "BAAI/bge-base-en-v1.5",
+  "runtime_engine": "FastEmbed ONNX",
+  "reference_collection": "eiai_dense_fixed_v1",
+  "compared_chunks": 10,
+  "mean_cosine_similarity": 0.999994158744812,
+  "minimum_cosine_similarity": 0.9999921917915344,
+  "initialization_seconds": 178.79872179999984,
+  "first_query_encoding_ms": 134.32519999878423,
+  "warm_query_encoding_ms": 87.15999999913038,
+  "compatibility_screen_passed": true,
+  "limitations": [
+    "Ten stored document vectors were compared.",
+    "The sample was not a randomized benchmark.",
+    "Query embedding equivalence was not directly measured.",
+    "Vector similarity does not establish ranking equivalence.",
+    "Final held-out evaluation remained necessary."
+  ]
+}

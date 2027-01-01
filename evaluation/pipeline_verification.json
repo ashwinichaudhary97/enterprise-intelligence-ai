@@ -1,0 +1,86 @@
+{
+  "authenticated_pipeline": {
+    "invalid_session_rejected": true,
+    "invalid_session_rejected_before_embedding": true,
+    "authenticated_questions": 2,
+    "results": [
+      {
+        "role": "admin",
+        "status": "answered",
+        "context_chunks": 10,
+        "citation_count": 2,
+        "citation_reference_valid": true,
+        "unauthorized_citations": 0,
+        "metrics": {
+          "embedding_latency_ms": 1354.4228999999177,
+          "initial_retrieval_latency_ms": 11552.734499999133,
+          "rewrite_workflow_latency_ms": 0.0,
+          "generation_latency_ms": 5783.86330000103,
+          "end_to_end_latency_ms": 18793.42870000073,
+          "input_tokens": 4794,
+          "completion_tokens": 356,
+          "reasoning_tokens": 138,
+          "rewrite_input_tokens": 0,
+          "rewrite_completion_tokens": 0,
+          "rewrite_reasoning_tokens": 0
+        }
+      },
+      {
+        "role": "viewer",
+        "status": "answered",
+        "context_chunks": 10,
+        "citation_count": 1,
+        "citation_reference_valid": true,
+        "unauthorized_citations": 0,
+        "metrics": {
+          "embedding_latency_ms": 117.84579999948619,
+          "initial_retrieval_latency_ms": 8559.511499999644,
+          "rewrite_workflow_latency_ms": 0.0,
+          "generation_latency_ms": 4809.177000001,
+          "end_to_end_latency_ms": 13592.613800001345,
+          "input_tokens": 4840,
+          "completion_tokens": 368,
+          "reasoning_tokens": 178,
+          "rewrite_input_tokens": 0,
+          "rewrite_completion_tokens": 0,
+          "rewrite_reasoning_tokens": 0
+        }
+      }
+    ],
+    "generation_validation_failures": 0,
+    "generation_calls": 2,
+    "rewrite_calls": 0,
+    "heldout_questions_used": 0
+  },
+  "conditional_rewrite": {
+    "role": "viewer",
+    "status": "answered",
+    "rewrite_needed": true,
+    "rewrite_applied": true,
+    "rewrite_calls": 1,
+    "generation_calls": 1,
+    "citation_count": 1,
+    "citation_reference_valid": true,
+    "unauthorized_citations": 0,
+    "metrics": {
+      "embedding_latency_ms": 2144.9630000006437,
+      "initial_retrieval_latency_ms": 7801.012300000366,
+      "rewrite_workflow_latency_ms": 14880.320700000084,
+      "generation_latency_ms": 3486.2348000006023,
+      "end_to_end_latency_ms": 28461.879800001043,
+      "input_tokens": 4847,
+      "completion_tokens": 362,
+      "reasoning_tokens": 221,
+      "rewrite_input_tokens": 149,
+      "rewrite_completion_tokens": 37,
+      "rewrite_reasoning_tokens": 11
+    },
+    "heldout_questions_used": 0
+  },
+  "limitations": [
+    "Functional smoke tests were not semantic evaluations.",
+    "Latency observations were not representative benchmarks.",
+    "The rewrite path repeated the original retrieval.",
+    "Public API security verification remained pending."
+  ]
+}

@@ -88,3 +88,25 @@ Its impact on semantic answer quality was not measured.
 The responses were retained with an explicit methodological
 limitation. They were excluded from claims of controlled
 evaluation of the selected retrieval configuration.
+
+## Heavyweight embedding runtime initialization
+
+Sentence Transformers initialization exceeded the
+90-second local import verification timeout.
+
+FastEmbed with ONNX Runtime was selected as a lighter
+application inference implementation. The selected
+BGE-base-en-v1.5 model family and existing Qdrant index
+were retained.
+
+A ten-chunk compatibility screen produced mean cosine
+similarity of 0.999994 and minimum similarity of
+0.999992 against stored document embeddings.
+
+The observed warm query encoding latency was 87.16 ms.
+These measurements were limited compatibility observations,
+not evidence of equivalent retrieval rankings.
+
+PyTorch and Sentence Transformers were removed from the
+application runtime dependencies. The original benchmark
+implementation remained unchanged.
