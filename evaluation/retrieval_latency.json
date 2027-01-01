@@ -1,0 +1,142 @@
+{
+  "evaluation_split": "development",
+  "evaluated_questions": 329,
+  "configurations": 9,
+  "total_measurements": 2961,
+  "heldout_questions_used": 0,
+  "quality_and_latency_measured_separately": true,
+  "environment": {
+    "gpu": "Tesla T4",
+    "python": "3.13.16",
+    "packages": {
+      "qdrant-client": "1.21.0",
+      "sentence-transformers": "5.7.0",
+      "fastembed": "0.10.1",
+      "openai": "2.54.0"
+    },
+    "development_questions": 329,
+    "heldout_questions_used": 0,
+    "collections": {
+      "eiai_dense_fixed_v1": {
+        "points": 85160,
+        "status": "green"
+      },
+      "eiai_dense_fixed_510_v1": {
+        "points": 63867,
+        "status": "green"
+      },
+      "eiai_dense_recursive_v1": {
+        "points": 100168,
+        "status": "green"
+      },
+      "eiai_dense_source_aware_v1": {
+        "points": 95300,
+        "status": "green"
+      },
+      "eiai_sparse_fixed_384_v1": {
+        "points": 85160,
+        "status": "green"
+      }
+    },
+    "restored_artifacts": [
+      "cross_strategy_comparison.json",
+      "query_rewriting_summary.json",
+      "reranking_summary.json"
+    ],
+    "missing_historical_artifacts": [
+      "chunking_strategy_selection.json"
+    ]
+  },
+  "timing_scope": {
+    "query_embedding": true,
+    "remote_vector_search": true,
+    "rank_fusion": true,
+    "document_deduplication": true,
+    "reranking_when_applicable": true,
+    "llm_rewriting_when_applicable": true,
+    "rewritten_query_retrieval": true,
+    "model_initialization": false,
+    "warmup": false,
+    "artificial_request_spacing": false,
+    "authentication": false,
+    "acl_processing": false,
+    "context_construction": false,
+    "answer_generation": false
+  },
+  "latency_ms": {
+    "dense_fixed_384": {
+      "evaluated_questions": 329,
+      "p50_ms": 145.52836799998659,
+      "p95_ms": 239.10615260001575
+    },
+    "dense_fixed_510": {
+      "evaluated_questions": 329,
+      "p50_ms": 236.72733200010043,
+      "p95_ms": 255.2621581999801
+    },
+    "dense_recursive_384": {
+      "evaluated_questions": 329,
+      "p50_ms": 228.75935000001846,
+      "p95_ms": 245.51242359993918
+    },
+    "dense_source_aware_384": {
+      "evaluated_questions": 329,
+      "p50_ms": 227.61777400000938,
+      "p95_ms": 429.38009419997263
+    },
+    "bm25_fixed_384": {
+      "evaluated_questions": 329,
+      "p50_ms": 133.42567300003338,
+      "p95_ms": 142.20296119999603
+    },
+    "hybrid_equal": {
+      "evaluated_questions": 329,
+      "p50_ms": 356.9382800000085,
+      "p95_ms": 393.4671131999493
+    },
+    "hybrid_weighted": {
+      "evaluated_questions": 329,
+      "p50_ms": 272.19181699990713,
+      "p95_ms": 380.0640743999792
+    },
+    "hybrid_reranked": {
+      "evaluated_questions": 329,
+      "p50_ms": 617.6816949999875,
+      "p95_ms": 708.7811378000424
+    },
+    "hybrid_rewrite": {
+      "evaluated_questions": 329,
+      "p50_ms": 282.74108999994496,
+      "p95_ms": 1851.7184403998726
+    }
+  },
+  "conditional_rewriting": {
+    "activated_questions": 44,
+    "applied_rewrites": 44,
+    "activation_rate": 0.1337386018237082,
+    "activated_workflow_latency": {
+      "p50_ms": 1831.7289264998635,
+      "p95_ms": 2030.1224891000743,
+      "mean_ms": 1860.9109090454376
+    },
+    "additional_rewrite_latency": {
+      "p50_ms": 1550.3311039999517,
+      "p95_ms": 1679.9511447499526,
+      "mean_ms": 1559.7880347045457
+    },
+    "llm_request_latency": {
+      "p50_ms": 637.1897599999556,
+      "p95_ms": 757.716082699983,
+      "mean_ms": 664.5216563636093
+    },
+    "revised_prompt_used": true,
+    "artificial_throttle_excluded": true
+  },
+  "limitations": [
+    "Kaggle benchmark, not production API latency.",
+    "Dense and sparse searches executed sequentially.",
+    "Full payload retrieval used.",
+    "Rewrite prompt differs from historical experiment.",
+    "Fresh LLM responses may differ from historical responses."
+  ]
+}

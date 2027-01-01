@@ -57,16 +57,18 @@ and token-budgeted evidence selection.
 
 ### Main retrieval ablation
 
-| Configuration | R@5 | P@5 | MRR@10 | nDCG@10 |
-|---|---:|---:|---:|---:|
-| Dense (Fixed 384, baseline) | 65.73 | 18.97 | 63.65 | 63.36 |
-| Dense (Fixed 510) | 64.72 | 18.66 | 62.29 | 62.27 |
-| Dense (Recursive 384) | 61.72 | 17.99 | 60.36 | 60.02 |
-| Dense (Source-aware 384) | 68.08 | 19.51 | 63.98 | 63.78 |
-| BM25 (Fixed 384) | 87.01 | 24.56 | 82.40 | 82.95 |
-| Hybrid | 87.39 | 25.11 | 82.36 | 82.90 |
-| Hybrid + Reranking | 81.99 | 22.74 | 77.81 | 78.28 |
-| **Hybrid + Rewrite** | **88.00** | **25.23** | **82.40** | **83.00** |
+| Configuration | R@5 | P@5 | MRR@10 | nDCG@10 | P50 | P95 |
+|---|---:|---:|---:|---:|---:|---:|
+| Dense (Fixed 384, baseline) | 65.73 | 18.97 | 63.65 | 63.36 | 145.53 ms | 239.11 ms |
+| Dense (Fixed 510) | 64.72 | 18.66 | 62.29 | 62.27 | 236.73 ms | 255.26 ms |
+| Dense (Recursive 384) | 61.72 | 17.99 | 60.36 | 60.02 | 228.76 ms | 245.51 ms |
+| Dense (Source-aware 384) | 68.08 | 19.51 | 63.98 | 63.78 | 227.62 ms | 429.38 ms |
+| BM25 (Fixed 384) | 87.01 | 24.56 | 82.40 | 82.95 | 133.43 ms | 142.20 ms |
+| Hybrid | 87.39 | 25.11 | 82.36 | 82.90 | 272.19 ms | 380.06 ms |
+| Hybrid + Reranking | 81.99 | 22.74 | 77.81 | 78.28 | 617.68 ms | 708.78 ms |
+| **Hybrid + Rewrite** | **88.00** | **25.23** | **82.40** | **83.00** | 282.74 ms | 1851.72 ms |
+
+Retrieval quality scores are from the original development experiments. Latency was measured separately across the same 329 development questions per configuration, using a revised prompt for the rewriting latency benchmark. Timing excludes authentication, ACL processing, context construction and answer generation.
 
 Scores are expressed on a 0-100 scale. Fixed 510 reserves two special-token positions within the embedding model's 512-token input capacity. Hybrid uses weighted reciprocal rank fusion; Hybrid + Rewrite adds conditional query rewriting. See the [expanded retrieval ablation](#final-retrieval-ablation) for detailed configurations and available latency measurements.
 
@@ -214,15 +216,17 @@ alternatives while achieving higher weighted-hybrid Recall@5.
 
 | Configuration | R@5 | P@5 | MRR@10 | nDCG@10 | P50 | P95 |
 |---|---:|---:|---:|---:|---:|---:|
-| Dense (Fixed 384, baseline) | 65.73 | 18.97 | 63.65 | 63.36 | 196.98 ms | 263.90 ms |
-| Dense (Fixed 510) | 64.72 | 18.66 | 62.29 | 62.27 | 199.19 ms | 259.87 ms |
-| Dense (Recursive 384) | 61.72 | 17.99 | 60.36 | 60.02 | 199.03 ms | 289.69 ms |
-| Dense (Source-aware 384) | 68.08 | 19.51 | 63.98 | 63.78 | 200.64 ms | 253.32 ms |
-| BM25 (Fixed 384) | 87.01 | 24.56 | 82.40 | 82.95 | 181.23 ms | 190.07 ms |
-| Hybrid 50:50 (Fixed 384) | 79.19 | 22.80 | 74.75 | 76.49 | Offline only | Offline only |
-| Hybrid 90:10 (Fixed 384, Fast) | 87.39 | 25.11 | 82.36 | 82.90 | Offline only | Offline only |
-| Hybrid + reranking (Fixed 384) | 81.99 | 22.74 | 77.81 | 78.28 | Offline only | Offline only |
-| **Hybrid + rewrite (Fixed 384, Enhanced)** | **88.00** | **25.23** | **82.40** | **83.00** | Not measured | Not measured |
+| Dense (Fixed 384, baseline) | 65.73 | 18.97 | 63.65 | 63.36 | 145.53 ms | 239.11 ms |
+| Dense (Fixed 510) | 64.72 | 18.66 | 62.29 | 62.27 | 236.73 ms | 255.26 ms |
+| Dense (Recursive 384) | 61.72 | 17.99 | 60.36 | 60.02 | 228.76 ms | 245.51 ms |
+| Dense (Source-aware 384) | 68.08 | 19.51 | 63.98 | 63.78 | 227.62 ms | 429.38 ms |
+| BM25 (Fixed 384) | 87.01 | 24.56 | 82.40 | 82.95 | 133.43 ms | 142.20 ms |
+| Hybrid 50:50 (Fixed 384) | 79.19 | 22.80 | 74.75 | 76.49 | 356.94 ms | 393.47 ms |
+| Hybrid 90:10 (Fixed 384, Fast) | 87.39 | 25.11 | 82.36 | 82.90 | 272.19 ms | 380.06 ms |
+| Hybrid + reranking (Fixed 384) | 81.99 | 22.74 | 77.81 | 78.28 | 617.68 ms | 708.78 ms |
+| **Hybrid + rewrite (Fixed 384, Enhanced)** | **88.00** | **25.23** | **82.40** | **83.00** | 282.74 ms | 1851.72 ms |
+
+Retrieval quality scores are from the original development experiments. Latency was measured separately across the same 329 development questions per configuration, using a revised prompt for the rewriting latency benchmark. Timing excludes authentication, ACL processing, context construction and answer generation.
 
 Scores are expressed on a 0-100 scale. Chunk sizes are in tokens.
 Hybrid weights use BM25:dense ordering. All configurations use
