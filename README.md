@@ -227,3 +227,51 @@ Twelve retrieval unit tests passed at the documented checkpoint.
   end-to-end latency and deployment remained unverified.
 - Complete retrieval experiment replay from the public
   repository remained outstanding.
+
+
+## Security and access control
+
+The backend implements three authenticated roles with document-level
+authorization enforced before dense and sparse retrieval.
+
+| Role | Accessible documents | Inaccessible documents |
+|---|---:|---:|
+| Admin | 20,000 | 0 |
+| Analyst | 18,047 | 1,953 |
+| Viewer | 14,053 | 5,947 |
+
+Document permissions were assigned reproducibly using a deterministic
+SHA-256-based simulation. They do not represent real enterprise
+access-control policies.
+
+SQLite-backed authentication uses salted PBKDF2-HMAC-SHA256 password
+hashes and expiring, hashed session tokens. Roles are resolved from
+authenticated server-side identities.
+
+Both retrieval branches and subsequent chunk fetching enforce the
+document allowlist. Context construction and citation validation
+perform additional authorization checks.
+
+### Security verification
+
+| Verification | Observed result |
+|---|---:|
+| Filtered ACL probes | 18/18 passed |
+| Authorized filter probes | 12/12 passed |
+| Unauthorized filter exposures | 0/6 |
+| Live hybrid retrieval role probes | 3/3 passed |
+| Unauthorized retrieval exposures | 0 |
+| Unauthorized context exposures | 0 |
+| Unauthorized prompt exposures | 0 |
+| Unauthorized citation exposures | 0 |
+
+Unauthorized direct chunk access, invalid sessions, cross-user
+context access, unknown citations and revoked sessions were rejected.
+
+These results were obtained using stored-vector probes and controlled
+response fixtures. They do not establish production security or
+LLM-level resistance to information leakage. Public API integration,
+deployment hardening and natural-language secure generation remain
+pending.
+
+Detailed results: [Security verification](evaluation/security_verification.json).

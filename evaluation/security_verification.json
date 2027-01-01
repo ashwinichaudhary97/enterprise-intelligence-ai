@@ -1,0 +1,153 @@
+{
+  "permission_model": "simulated_sha256_v1",
+  "registered_documents": 20000,
+  "permission_distribution": {
+    "analyst": 3994,
+    "shared": 14053,
+    "restricted": 1953
+  },
+  "acl_filter_verification": {
+    "permission_model": "simulated_sha256_v1",
+    "registered_documents": 20000,
+    "permission_distribution": {
+      "analyst": 3994,
+      "shared": 14053,
+      "restricted": 1953
+    },
+    "collections_verified": [
+      "eiai_dense_fixed_v1",
+      "eiai_sparse_fixed_384_v1"
+    ],
+    "total_acl_probes": 18,
+    "passed_acl_probes": 18,
+    "authorized_probes": 12,
+    "authorized_successes": 12,
+    "unauthorized_probes": 6,
+    "unauthorized_exposures": 0,
+    "limitations": [
+      "Simulated document permissions.",
+      "Filtered scroll probes, not vector search.",
+      "Authentication not yet integrated.",
+      "Context and citation security not yet evaluated."
+    ]
+  },
+  "secure_vector_retrieval": {
+    "results": [
+      {
+        "role": "admin",
+        "authorized_documents": 20000,
+        "dense_candidates": 100,
+        "sparse_candidates": 100,
+        "fused_candidates": 100,
+        "unauthorized_exposures": 0,
+        "restricted_probe_returned": true,
+        "retrieval_probe_latency_ms": 2782.3029999999562
+      },
+      {
+        "role": "analyst",
+        "authorized_documents": 18047,
+        "dense_candidates": 100,
+        "sparse_candidates": 100,
+        "fused_candidates": 100,
+        "unauthorized_exposures": 0,
+        "restricted_probe_returned": false,
+        "retrieval_probe_latency_ms": 1473.2633000003261
+      },
+      {
+        "role": "viewer",
+        "authorized_documents": 14053,
+        "dense_candidates": 100,
+        "sparse_candidates": 100,
+        "fused_candidates": 100,
+        "unauthorized_exposures": 0,
+        "restricted_probe_returned": false,
+        "retrieval_probe_latency_ms": 1268.8312000000224
+      }
+    ],
+    "unauthorized_direct_fetch_denied": true,
+    "probe_type": "stored_vectors",
+    "generation_api_requests": 0,
+    "limitations": [
+      "Synthetic stored-vector security probe.",
+      "Not a natural-language relevance evaluation.",
+      "Authentication integration pending.",
+      "Rewrite and generation integration pending."
+    ]
+  },
+  "integrated_security": {
+    "authenticated_role_probes": 3,
+    "role_probes": [
+      {
+        "role": "admin",
+        "authenticated": true,
+        "context_chunks": 10,
+        "context_documents": 7,
+        "unauthorized_context_exposures": 0,
+        "unauthorized_prompt_exposures": 0,
+        "unauthorized_citation_exposures": 0,
+        "restricted_context_present": true,
+        "citation_reference_valid": true,
+        "rewrite_needed": false,
+        "rewrite_applied": false
+      },
+      {
+        "role": "analyst",
+        "authenticated": true,
+        "context_chunks": 11,
+        "context_documents": 8,
+        "unauthorized_context_exposures": 0,
+        "unauthorized_prompt_exposures": 0,
+        "unauthorized_citation_exposures": 0,
+        "restricted_context_present": false,
+        "citation_reference_valid": true,
+        "rewrite_needed": false,
+        "rewrite_applied": false
+      },
+      {
+        "role": "viewer",
+        "authenticated": true,
+        "context_chunks": 11,
+        "context_documents": 8,
+        "unauthorized_context_exposures": 0,
+        "unauthorized_prompt_exposures": 0,
+        "unauthorized_citation_exposures": 0,
+        "restricted_context_present": false,
+        "citation_reference_valid": true,
+        "rewrite_needed": false,
+        "rewrite_applied": false
+      }
+    ],
+    "unauthorized_context_exposures": 0,
+    "unauthorized_prompt_exposures": 0,
+    "unauthorized_citation_exposures": 0,
+    "invalid_session_rejected": true,
+    "cross_user_context_rejected": true,
+    "unknown_citation_rejected": true,
+    "revoked_session_rejected": true,
+    "generation_api_requests": 0,
+    "limitations": [
+      "Stored-vector retrieval probes.",
+      "Simulated document permissions.",
+      "Controlled response fixtures, not LLM outputs.",
+      "Actual LLM-driven rewriting not exercised.",
+      "Public API integration pending."
+    ]
+  },
+  "authentication_checks": {
+    "salted_password_hashing": true,
+    "all_three_roles_authenticated": true,
+    "incorrect_password_rejected": true,
+    "forged_token_rejected": true,
+    "credential_storage_verified": true,
+    "session_revocation_verified": true,
+    "session_expiration_verified": true
+  },
+  "limitations": [
+    "Permissions were simulated, not supplied by an enterprise.",
+    "Live retrieval used stored-vector probes.",
+    "Integrated citation checks used controlled response fixtures.",
+    "Rewrite ACL propagation was tested with mocked retrieval.",
+    "Natural-language secure generation and public API tests remain pending.",
+    "Results apply to tested scenarios and are not a security guarantee."
+  ]
+}

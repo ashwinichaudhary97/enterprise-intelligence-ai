@@ -463,3 +463,43 @@ No held-out questions were used during this experiment.
 
 Aggregate results were preserved in
 `evaluation/generation_smoke.json`.
+
+
+## Security verification methodology
+
+Document permissions were assigned deterministically from document
+identifiers using SHA-256. The resulting distribution contained
+14,053 shared, 3,994 analyst-level and 1,953 restricted documents.
+
+The selected dense and sparse collections each contained 85,160
+chunks covering the same 20,000 unique document identifiers.
+
+Eighteen filtered scroll probes covered three roles, two collections
+and three document access levels. Twelve authorized probes returned
+matching records, while six unauthorized probes returned no records.
+
+Actual vector retrieval was evaluated using stored dense and sparse
+vectors from a restricted document. Each role executed hybrid
+retrieval with mandatory document allowlists and authorized chunk
+fetching. No unauthorized candidates or hydrated chunks were returned
+in the tested cases.
+
+Integrated verification used temporary authenticated accounts and
+the same restricted-document probe. Selected context, serialized
+prompt evidence and validated citation metadata were checked against
+the authenticated role's allowed documents.
+
+Controlled response fixtures verified citation reference handling
+without additional LLM requests. Invalid sessions, unauthorized
+direct chunk fetching, cross-user prepared context, unknown citation
+references and revoked sessions were rejected.
+
+Regression tests exercised permission resolution, authentication,
+authorization failures and ACL propagation through the conditional
+rewrite path using mocked retrieval.
+
+Stored-vector probes were security checks rather than natural-language
+relevance benchmarks. Citation fixtures established reference
+authorization, not semantic citation correctness. Permission
+assignments were simulated, and the measured results apply only to
+the tested scenarios.
