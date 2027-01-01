@@ -1,203 +1,406 @@
-# Enterprise Intelligence AI
+<h1 align="center">Enterprise Intelligence AI</h1>
 
-Enterprise knowledge retrieval and grounded question answering.
+<p align="center">
+  <strong>Secure enterprise knowledge retrieval and evidence-grounded question answering</strong>
+</p>
+
+<p align="center">
+  <img alt="Python 3.11" src="https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white">
+  <img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-Frontend-FF4B4B?logo=streamlit&logoColor=white">
+  <img alt="Qdrant" src="https://img.shields.io/badge/Qdrant-Vector_Search-DC244C">
+  <img alt="GPT OSS" src="https://img.shields.io/badge/GPT--OSS-120B-334155">
+</p>
+
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#evaluation-results">Results</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#security">Security</a> ·
+  <a href="#getting-started">Getting Started</a> ·
+  <a href="#documentation">Documentation</a>
+</p>
+
+---
 
 ## Overview
 
-Enterprise Intelligence AI was developed to investigate
-retrieval relevance, evidence coverage and reliable question
-answering across heterogeneous enterprise knowledge sources.
+Enterprise Intelligence AI is an authenticated retrieval-augmented
+generation (RAG) application designed to retrieve, synthesize and
+present information from heterogeneous enterprise knowledge sources.
 
-Retrieval experiments and reusable ranking utilities were
-completed. Grounded answer generation was evaluated through
-an initial functional smoke test. Application integration,
-access control and deployment remained under development.
+The project combines systematic retrieval experimentation,
+document-level authorization, grounded answer generation and an
+interactive application backed by reusable Python modules.
 
-## Experimental retrieval architecture
+Rather than relying exclusively on vector similarity, the system
+combines lexical and semantic retrieval, conditional query rewriting
+and token-budgeted evidence selection.
 
-```mermaid
-flowchart TD
-    A[Enterprise benchmark corpus] --> B[Fixed-token chunking]
-    B --> C[BGE dense embeddings]
-    B --> D[BM25 sparse embeddings]
-    C --> E[Qdrant dense index]
-    D --> F[Qdrant sparse index]
-    Q[User question] --> R[Dense and sparse retrieval]
-    E --> R
-    F --> R
-    R --> G[Weighted reciprocal rank fusion]
-    G --> H{Rewrite activated?}
-    H -->|Yes| W[Rewrite and retrieve again]
-    W --> M[Merge original and rewritten rankings]
-    M --> I[Ranked context selection]
-    H -->|No| I
-    I --> J[GPT-OSS-120B generation]
-    J --> K[Citation reference validation]
-```
+### Performance highlights
 
-The diagram represented the evaluated experimental pipeline,
-not a deployed end-to-end application.
-
-## Technology stack
-
-| Component | Technology |
-|---|---|
-| Programming language | Python 3.11 |
-| Dependency management | uv |
-| Dataset processing | Hugging Face Datasets |
-| Dense embeddings | BAAI/bge-base-en-v1.5 |
-| Sparse retrieval | BM25 through FastEmbed |
-| Vector database | Qdrant Cloud |
-| Ranking | Weighted reciprocal rank fusion |
-| Generation | GPT-OSS-120B through Qubrid |
-| Experiment environment | Kaggle |
-| Software quality | Pytest, Ruff, GitHub Actions |
-
-## Dataset
-
-The experiments used an evidence-aware subset of
-[EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench).
-
-| Dataset characteristic | Value |
+| Metric | Verified result |
 |---|---:|
-| Original benchmark documents | 511,962 |
-| Selected documents | 20,000 |
-| Enterprise source types | 9 |
-| Indexed chunks in selected configuration | 85,160 |
-| Development questions | 350 |
-| Explicit-evidence development questions | 329 |
-| Held-out questions | 150 |
-| Preserved gold evidence documents | 722 |
+| Indexed enterprise documents | **20,000** |
+| Knowledge source types | **9** |
+| Indexed chunks | **85,160** |
+| Development retrieval questions | **329** |
+| Optimized Recall@5 | **88.00%** |
+| Recall@100 | **97.25%** |
+| Development generation structural validation | **95.32%** |
+| Automated regression tests | **51 passed** |
 
-All 722 identified gold-supporting documents were retained.
-The corpus selection used evidence identifiers from both
-question splits. Results therefore represented an evidence-aware
-subset rather than unrestricted full-corpus retrieval.
+> Retrieval results are development-set measurements on a curated
+> benchmark corpus. Structural validation is not semantic answer
+> accuracy. See the [evaluation methodology](docs/EVALUATION_METHODOLOGY.md)
+> for experimental scope and qualifications.
 
-## Retrieval evaluation
+## Key capabilities
 
-The same 329 explicit-evidence development questions were
-used across the retrieval configurations.
+| Capability | Implementation |
+|---|---|
+| 🔍 Hybrid retrieval | BM25 and BGE dense embeddings with weighted rank fusion |
+| 🧠 Adaptive search | Conditional LLM-based query rewriting |
+| 📑 Evidence selection | Ranked, deduplicated and token-budgeted contexts |
+| 💬 Grounded answers | GPT-OSS-120B with evidence references |
+| 🔐 Access control | Authenticated document-level authorization before retrieval |
+| 🛡️ Secure API | Server-side roles, session validation and request quotas |
+| ⚡ Efficient inference | Lightweight ONNX-based embedding runtime |
+| 🖥️ Interactive application | Streamlit frontend and FastAPI backend |
+
+## Evaluation results
+
+### Retrieval performance
+
+All three configurations below were evaluated on the same
+329 explicit-evidence development questions.
 
 | Metric | Dense baseline | Weighted hybrid | Hybrid + rewrite |
 |---|---:|---:|---:|
-| Recall@5 | 65.73% | 87.39% | 88.00% |
-| Recall@10 | 71.55% | 89.75% | 90.01% |
-| Recall@20 | 75.91% | 93.14% | 92.95% |
-| Recall@100 | 82.24% | 97.01% | 97.25% |
-| Precision@5 | 18.97% | 25.11% | 25.23% |
+| Recall@5 | 65.73% | 87.39% | **88.00%** |
+| Recall@10 | 71.55% | 89.75% | **90.01%** |
+| Recall@20 | 75.91% | **93.14%** | 92.95% |
+| Recall@100 | 82.24% | 97.01% | **97.25%** |
+| Precision@5 | 18.97% | 25.11% | **25.23%** |
 | Precision@10 | 10.64% | 13.34% | 13.34% |
-| nDCG@5 | 0.6173 | 0.8251 | 0.8274 |
-| nDCG@10 | 0.6336 | 0.8290 | 0.8300 |
-| MRR@5 | 0.6305 | 0.8212 | 0.8222 |
-| MRR@10 | 0.6365 | 0.8236 | 0.8240 |
-| Hit Rate@5 | 70.82% | 90.27% | 90.88% |
-| Complete Evidence Coverage@5 | 60.18% | 82.98% | 83.59% |
+| nDCG@5 | 0.6173 | 0.8251 | **0.8274** |
+| nDCG@10 | 0.6336 | 0.8290 | **0.8300** |
+| MRR@5 | 0.6305 | 0.8212 | **0.8222** |
+| MRR@10 | 0.6365 | 0.8236 | **0.8240** |
+| Hit rate@5 | 70.82% | 90.27% | **90.88%** |
+| Complete evidence coverage@5 | 60.18% | 82.98% | **83.59%** |
 
-Recall@5 improved by 22.27 percentage points, equivalent
-to approximately 33.87% relative improvement over the
-dense baseline.
+**Recall@5 improved by 22.27 percentage points, representing
+approximately 33.87% relative improvement over the dense baseline.**
 
-These results were measured on development questions.
-Final held-out evaluation remained pending.
+### Retrieval optimization progression
 
-## Chunking comparison
+| Configuration | Recall@5 |
+|---|---:|
+| Fixed-token dense baseline | 65.73% |
+| Source-aware dense retrieval | 68.08% |
+| Source-aware equal-weight hybrid | 78.69% |
+| Fixed-token BM25 | 87.01% |
+| Fixed-token weighted hybrid | 87.39% |
+| Conditional query rewriting | **88.00%** |
+
+### Context quality
+
+| Document-level metric | Dense context | Optimized context |
+|---|---:|---:|
+| Document recall | 71.12% | **89.93%** |
+| Document precision | 13.49% | **19.27%** |
+| Complete evidence coverage | 65.96% | **86.93%** |
+| Multi-document complete coverage | 43.08% | **72.31%** |
+
+These are document-level evidence coverage measurements, not
+semantic answer-level context evaluation scores.
+
+### Grounded generation
+
+| Measurement | Development result |
+|---|---:|
+| Completed responses | 235 |
+| Question categories represented | 10 |
+| Structurally valid responses | 224 |
+| Structural validation rate | **95.32%** |
+| Answered | 194 |
+| Partial | 13 |
+| Insufficient evidence | 17 |
+| Validation failures | 11 |
+| Generation latency p50 | 2.96 s |
+| Generation latency p95 | 6.59 s |
+
+The generation sample includes exploratory and prompt-development
+cases. Independent semantic evaluation and held-out evaluation
+remain pending.
+
+Detailed results: [Retrieval scorecard](evaluation/retrieval_development.json)
+· [Generation scorecard](evaluation/generation_development.json)
+
+## Architecture
+
+```mermaid
+flowchart TD
+    U[Authenticated user] --> UI[Streamlit interface]
+    UI --> API[FastAPI backend]
+    API --> AUTH[Session authentication]
+    AUTH --> ACL[Document permissions]
+
+    ACL --> EMB[Query embeddings]
+    EMB --> D[Dense search]
+    EMB --> S[BM25 search]
+
+    ACL -. Mandatory filter .-> D
+    ACL -. Mandatory filter .-> S
+
+    D --> R[Weighted rank fusion]
+    S --> R
+
+    R --> RW{Conditional rewrite enabled and needed?}
+    RW -->|Yes| W[Rewrite and authorized retrieval]
+    W --> M[Merge rankings]
+    RW -->|No| C[Authorized context selection]
+    M --> C
+
+    C --> L[GPT-OSS-120B]
+    L --> V[Response and citation validation]
+    V --> UI
+```
+
+Every retrieval branch applies the authenticated document allowlist
+before candidate selection. Authorization is checked again during
+evidence hydration, context construction and citation validation.
+
+## Knowledge corpus
+
+The indexed corpus contains 20,000 unique enterprise knowledge
+documents representing nine source types.
+
+| Source | Documents |
+|---|---:|
+| Slack | 12,913 |
+| Gmail | 3,522 |
+| Linear | 1,066 |
+| Google Drive | 778 |
+| HubSpot | 462 |
+| Confluence | 356 |
+| Fireflies | 321 |
+| GitHub | 293 |
+| Jira | 289 |
+| **Total** | **20,000** |
+
+The evaluation uses 350 development and 150 held-out benchmark
+questions. Corpus construction and benchmark attribution are
+documented in the [methodology](docs/EVALUATION_METHODOLOGY.md#corpus-and-benchmark-design).
+
+## Retrieval engineering
+
+### Chunking strategy selection
 
 | Strategy | Chunks | Dense Recall@5 | Weighted hybrid Recall@5 |
 |---|---:|---:|---:|
-| Fixed 384 | 85,160 | 65.73% | 87.39% |
+| Fixed 384 | 85,160 | 65.73% | **87.39%** |
 | Fixed 510 | 63,867 | 64.72% | Not evaluated |
-| Recursive | 100,168 | 61.72% | 84.13% |
-| Source-aware | 95,300 | 68.08% | 84.47% |
+| Recursive 384 | 100,168 | 61.72% | 84.13% |
+| Source-aware 384 | 95,300 | **68.08%** | 84.47% |
 
-## Context selection evaluation
+Fixed-token chunking was selected after evaluating retrieval
+strategies jointly rather than optimizing dense retrieval alone.
 
-| Metric | Dense ranked | Optimized ranked |
-|---|---:|---:|
-| Document recall | 71.12% | 89.93% |
-| Document precision | 13.49% | 19.27% |
-| Complete evidence coverage | 65.96% | 86.93% |
-| Multi-document complete coverage | 43.08% | 72.31% |
+### Selected configuration
 
-These metrics measured document-level evidence coverage
-rather than answer-level context quality.
+| Parameter | Value |
+|---|---|
+| Chunk size / overlap | 384 / 64 tokens |
+| Dense encoder | BAAI/bge-base-en-v1.5 |
+| Dense vector dimensions | 768 |
+| Sparse encoder | Qdrant BM25 |
+| Similarity | Cosine |
+| Fusion | Weighted reciprocal rank fusion |
+| BM25 / dense weight | 90% / 10% |
+| RRF constant | 60 |
+| Candidate limit | 100 |
+| Conditional rewrite | Zero top-ten document overlap |
+| Context budget | Approximately 4,096 tokens |
+| Maximum context chunks | 12 |
+| Default cross-encoder reranking | Disabled |
 
-## Engineering decisions
+Query rewriting is available as an enhanced search mode.
+Fast mode avoids the additional rewrite request.
 
-- Fixed 384-token chunking with 64-token overlap was selected
-  after dense, sparse and hybrid comparisons.
-- Weighted fusion retained 90% BM25 and 10% dense ranking
-  weight, with a maximum candidate pool of 100 chunks.
-- With full sparse candidate lists, the selected fusion
-  weights primarily reordered BM25 candidates.
-- Full cross-encoder reranking reduced Recall@5 and was not
-  enabled by default.
-- Automatic relevance-based metadata filtering produced no
-  activations under the evaluated rule.
-- Conditional query rewriting activated for 44 of 329
-  development questions and was retained as a configurable
-  quality enhancement.
-- Rank-ordered context selection used exact-content
-  deduplication and an estimated 4,096-token budget.
+[Retrieval configuration](configs/retrieval.json)
 
-## Grounded generation smoke test
+## Security
 
-Eight development questions were evaluated using GPT-OSS-120B
-with prepared retrieval contexts.
+### Role-based document access
 
-| Metric | Result |
+| Permission | Admin | Analyst | Viewer |
+|---|:---:|:---:|:---:|
+| Shared documents | Yes | Yes | Yes |
+| Analyst-level documents | Yes | Yes | No |
+| Restricted documents | Yes | No | No |
+| Accessible documents | 20,000 | 18,047 | 14,053 |
+
+Document permissions are simulated reproducibly for demonstration
+and security verification.
+
+### Security controls
+
+- Salted password hashing and expiring authenticated sessions.
+- Server-side role and document permission resolution.
+- Mandatory ACL filters before dense and sparse search.
+- Authorization checks on hydrated chunks and citations.
+- Cross-user context reuse rejection.
+- Public-demo restriction to viewer accounts.
+- Persistent local request quotas and login rate limits.
+- Environment-based credential management.
+
+### Verified security results
+
+| Verification | Result |
 |---|---:|
-| Completed API requests | 8/8 |
-| Answered responses | 5 |
-| Insufficient-evidence responses | 2 |
-| Response validation failures | 1 |
-| Response validation pass rate | 87.50% |
-| Generation latency p50 | 1,308.38 ms |
-| Generation latency p95 | 2,173.83 ms |
-| Mean reported input tokens | 4,961.38 |
-| Mean reported completion tokens | 173.25 |
+| Document ACL filter probes | 18/18 passed |
+| Live hybrid retrieval role probes | 3/3 passed |
+| Observed unauthorized retrieval exposures | 0 |
+| Observed unauthorized context exposures | 0 |
+| Observed unauthorized prompt exposures | 0 |
+| Observed unauthorized citation exposures | 0 |
+| Public API security integration checks | 19 passed |
 
-Reference validation did not establish factual correctness
-or citation support. The smoke test did not establish
-abstention accuracy or overall answer quality.
+Security results describe the tested scenarios, including simulated
+permissions and controlled response fixtures. They are not a
+production security certification.
+
+[Security verification](evaluation/security_verification.json)
+· [Deployment safeguards](evaluation/deployment_security_verification.json)
+
+## Performance optimization
+
+The application uses FastEmbed and ONNX Runtime rather than
+loading a heavyweight PyTorch embedding runtime.
+
+| Optimization | Verified observation |
+|---|---|
+| Embedding compatibility | Mean cosine similarity: 0.999994 across ten sampled chunks |
+| Local warm query encoding | Approximately 75 ms in resource assessment |
+| Authorized payload retrieval | Ranking and context equivalence preserved in tested probes |
+| Rewrite workflow | Reduced from three hybrid searches to two |
+| CPU-only runtime | No locally hosted generative model |
+
+In two local role-specific retrieval probes, authorized payload
+optimization reduced observed retrieval time by 69.33% and 40.69%
+respectively. These are individual probe measurements rather than
+representative production latency benchmarks.
+
+[Embedding compatibility](evaluation/embedding_runtime.json)
+· [Runtime verification](evaluation/pipeline_verification.json)
+· [Application verification](evaluation/application_verification.json)
+
+## Technology stack
+
+| Layer | Technologies |
+|---|---|
+| Language | Python 3.11 |
+| Frontend | Streamlit |
+| Backend | FastAPI, Uvicorn |
+| Vector database | Qdrant |
+| Dense embeddings | BGE-base-en-v1.5, FastEmbed, ONNX Runtime |
+| Sparse retrieval | BM25 |
+| LLM inference | GPT-OSS-120B through Qubrid |
+| Authentication and quotas | SQLite |
+| Experimentation | Kaggle, Hugging Face Datasets |
+| Dependency management | uv |
+| Testing and quality | Pytest, Ruff, GitHub Actions |
 
 ## Repository structure
 
 ```text
-enterprise_intelligence_ai/  Reusable retrieval utilities
-configs/                     Selected retrieval configuration
-evaluation/                  Aggregate experimental results
-notebooks/                   Corpus and retrieval experiments
-tests/                       Automated retrieval tests
-docs/                        Methodology and engineering failures
-.github/workflows/           Continuous integration
+enterprise-intelligence-ai/
+├── enterprise_intelligence_ai/
+│   ├── api.py                 REST API
+│   ├── authentication.py      User authentication and sessions
+│   ├── authorization.py       Document access control
+│   ├── permissions.py         Simulated corpus permissions
+│   ├── embeddings.py          Dense and sparse query encoding
+│   ├── retrieval.py           Ranking and retrieval utilities
+│   ├── secure_retrieval.py    ACL-aware Qdrant retrieval
+│   ├── generation.py          Evidence and citation validation
+│   ├── llm.py                 Language model client
+│   ├── service.py             Authenticated RAG service
+│   ├── pipeline.py            End-to-end orchestration
+│   └── request_limits.py      Persistent request quotas
+├── configs/                   Frozen experiment configurations
+├── evaluation/                Aggregate evaluation scorecards
+├── notebooks/                 Corpus and retrieval experiments
+├── docs/                      Technical documentation
+├── tests/                     Automated regression tests
+├── .github/workflows/          Continuous integration
+├── streamlit_app.py            Application interface
+├── cloud_verification.py       Cloud runtime feasibility check
+├── pyproject.toml              Dependency configuration
+└── uv.lock                     Locked dependencies
 ```
 
-## Local setup
+## Getting started
 
-Python 3.11 and uv were used for dependency management.
+### Local setup
+
+Requirements: Python 3.11, uv and access to the required
+Qdrant collections and Qubrid API.
 
 ```powershell
 git clone https://github.com/ashwinichaudhary97/enterprise-intelligence-ai.git
 Set-Location enterprise-intelligence-ai
 uv sync --locked
+
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+}
 ```
 
-For Qdrant access, copy the environment template and configure
-the required credentials locally.
+Configure the credentials described in
+[.env.example](.env.example).
+
+The application requires the selected indexed dense and sparse
+collections, the corresponding document permission registry and
+provisioned local user accounts. Private data, credentials and
+authentication databases are intentionally excluded from Git.
+
+Clean-environment provisioning and deployment instructions will
+be expanded once the hosted application is finalized.
+
+### Start the backend
 
 ```powershell
-Copy-Item .env.example .env
+uv run --locked uvicorn enterprise_intelligence_ai.api:app --host 127.0.0.1 --port 8000
 ```
 
-Credentials, datasets and large computational artifacts were
-excluded from version control.
+### Start the frontend
 
-The local environment supported reusable retrieval utilities
-and automated tests. Computational experiments used Kaggle
-with attached datasets and notebook-specific dependencies.
+In a separate terminal:
 
-## Software quality
+```powershell
+uv run --locked streamlit run streamlit_app.py --server.address 127.0.0.1 --server.port 8501
+```
+
+| Local service | Address |
+|---|---|
+| Application | http://127.0.0.1:8501 |
+| Backend | http://127.0.0.1:8000 |
+| Interactive API documentation | http://127.0.0.1:8000/docs |
+
+### API reference
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /health | Service health |
+| POST | /auth/login | Authenticate |
+| GET | /auth/me | Current authenticated identity |
+| POST | /auth/logout | Revoke session |
+| POST | /ask | Authorized knowledge retrieval and answer generation |
+
+### Quality checks
 
 ```powershell
 uv run --locked ruff check .
@@ -205,101 +408,56 @@ uv run --locked ruff format --check .
 uv run --locked python -m pytest -q
 ```
 
-Twelve retrieval unit tests passed at the documented checkpoint.
+The latest local application-security milestone passed
+51 automated tests.
+
+[GitHub Actions](https://github.com/ashwinichaudhary97/enterprise-intelligence-ai/actions)
 
 ## Documentation
 
-- [Evaluation methodology](docs/EVALUATION_METHODOLOGY.md)
-- [Engineering failure log](docs/FAILURE_LOG.md)
-- [Retrieval results](evaluation/retrieval_development.json)
-- [Generation smoke-test results](evaluation/generation_smoke.json)
-- [Retrieval configuration](configs/retrieval.json)
+| Resource | Description |
+|---|---|
+| [Evaluation methodology](docs/EVALUATION_METHODOLOGY.md) | Experimental design, measurements and limitations |
+| [Engineering failure log](docs/FAILURE_LOG.md) | Observed regressions, engineering decisions and resolutions |
+| [Retrieval configuration](configs/retrieval.json) | Selected search parameters |
+| [Generation configuration](configs/generation.json) | Grounded generation parameters |
+| [Retrieval results](evaluation/retrieval_development.json) | Development retrieval scorecard |
+| [Generation results](evaluation/generation_development.json) | Development generation scorecard |
+| [Security results](evaluation/security_verification.json) | Authentication and ACL verification |
+| [Application results](evaluation/application_verification.json) | Application and optimization verification |
+| [Deployment security](evaluation/deployment_security_verification.json) | Public-demo safeguards |
 
-## Current limitations
+### Experimental notebooks
 
-- Development retrieval results were not held-out results.
-- Corpus selection incorporated benchmark evidence.
-- Document-level relevance did not establish chunk-level
-  evidence sufficiency.
-- Answer correctness, faithfulness and citation support
-  remained unevaluated.
-- Production access control, ingestion, application integration,
-  end-to-end latency and deployment remained unverified.
-- Complete retrieval experiment replay from the public
-  repository remained outstanding.
+- [Corpus preparation](notebooks/corpus_preparation.ipynb)
+- [Dense retrieval baseline](notebooks/dense_retrieval_baseline.ipynb)
+- [Chunking comparison](notebooks/chunking_comparison.ipynb)
 
+Notebooks retain the research workflow. Application functionality
+is implemented in reusable Python modules.
 
-## Security and access control
+## Project status
 
-The backend implements three authenticated roles with document-level
-authorization enforced before dense and sparse retrieval.
+| Milestone | Status |
+|---|---|
+| Corpus preparation and indexing | Complete |
+| Retrieval experimentation and optimization | Complete |
+| Grounded development generation | Complete for selected sample |
+| Authentication and ACL integration | Implemented and verified |
+| FastAPI and Streamlit application | Locally verified |
+| Cloud embedding feasibility | Verified |
+| Independent semantic answer evaluation | Pending |
+| Final held-out evaluation | Pending |
+| Full hosted application | Pending |
 
-| Role | Accessible documents | Inaccessible documents |
-|---|---:|---:|
-| Admin | 20,000 | 0 |
-| Analyst | 18,047 | 1,953 |
-| Viewer | 14,053 | 5,947 |
+Cloud feasibility page:
+[View runtime verification](https://enterprise-intelligence-ai.streamlit.app/).
 
-Document permissions were assigned reproducibly using a deterministic
-SHA-256-based simulation. They do not represent real enterprise
-access-control policies.
+The feasibility page is not yet the full hosted RAG application.
 
-SQLite-backed authentication uses salted PBKDF2-HMAC-SHA256 password
-hashes and expiring, hashed session tokens. Roles are resolved from
-authenticated server-side identities.
+---
 
-Both retrieval branches and subsequent chunk fetching enforce the
-document allowlist. Context construction and citation validation
-perform additional authorization checks.
-
-### Security verification
-
-| Verification | Observed result |
-|---|---:|
-| Filtered ACL probes | 18/18 passed |
-| Authorized filter probes | 12/12 passed |
-| Unauthorized filter exposures | 0/6 |
-| Live hybrid retrieval role probes | 3/3 passed |
-| Unauthorized retrieval exposures | 0 |
-| Unauthorized context exposures | 0 |
-| Unauthorized prompt exposures | 0 |
-| Unauthorized citation exposures | 0 |
-
-Unauthorized direct chunk access, invalid sessions, cross-user
-context access, unknown citations and revoked sessions were rejected.
-
-These results were obtained using stored-vector probes and controlled
-response fixtures. They do not establish production security or
-LLM-level resistance to information leakage. Public API integration,
-deployment hardening and natural-language secure generation remain
-pending.
-
-Detailed results: [Security verification](evaluation/security_verification.json).
-
-## Development generation results
-
-The development generation stage produced 235 responses
-across ten question categories using GPT-OSS-120B.
-
-| Measurement | Result |
-|---|---:|
-| Completed responses | 235 |
-| Structural validation | 95.32% (224/235) |
-| Answered | 194 |
-| Partial | 13 |
-| Insufficient evidence | 17 |
-| Validation failures | 11 |
-| Generation latency p50 | 2.96 s |
-| Generation latency p95 | 6.59 s |
-| Mean input tokens | 4,997.84 |
-| Mean completion tokens | 519.16 |
-
-One additional request was blocked by the provider.
-The remaining 114 development questions were intentionally
-not generated.
-
-Structural validation measured output format and citation
-reference validity, not semantic correctness. The development
-sample was category-imbalanced and included eight reused
-prompt-development cases and 21 exploratory special-category
-responses. No held-out questions were used.
+<p align="center">
+  <strong>Enterprise Intelligence AI</strong><br>
+  Retrieval engineering · Grounded generation · Secure enterprise AI
+</p>

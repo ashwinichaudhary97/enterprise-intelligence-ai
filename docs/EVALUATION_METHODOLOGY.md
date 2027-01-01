@@ -1,17 +1,34 @@
 # Evaluation Methodology
 
-## Dataset
+[Back to project overview](../README.md)
+
+This document describes the benchmark construction, controlled
+retrieval experiments, generation evaluation, security checks
+and application runtime verification.
+
+## Navigation
+
+- [Corpus and benchmark design](#corpus-and-benchmark-design)
+- [Retrieval experiments](#retrieval-experiments)
+- [Grounded generation](#grounded-generation)
+- [Security verification](#security-verification)
+- [Runtime and deployment](#runtime-and-deployment)
+- [Final evaluation protocol](#final-evaluation-protocol)
+- [Reproducibility](#reproducibility)
+
+## Corpus and benchmark design
+
+### Dataset
 
 Onyx EnterpriseRAG-Bench was used as the enterprise knowledge
 retrieval benchmark.
 
-- Dataset: https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench
-- Original corpus: 511,962 documents across nine enterprise sources.
+- Dataset: [EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench)
 - Benchmark questions: 500 across ten question categories.
 - Questions with explicit evidence IDs: 470.
 - Unique gold document IDs: 722.
 
-## Corpus Selection
+### Corpus Selection
 
 An evidence-aware subset of 20,000 documents was constructed
 using random seed 42.
@@ -31,7 +48,7 @@ types from the remaining candidate pool.
 Duplicate document IDs were excluded. Original document content
 and naturally similar documents were preserved.
 
-## Corpus Characteristics
+### Corpus Characteristics
 
 | Source | Documents |
 |---|---:|
@@ -56,7 +73,7 @@ and naturally similar documents were preserved.
 | Mean content length | 4,560 characters (rounded) |
 | Maximum content length | 39,312 characters |
 
-## Question Split
+### Question Split
 
 A question-type-stratified split was constructed using seed 42.
 
@@ -84,23 +101,7 @@ documents were shared across the two splits.
 | Miscellaneous | 14 | 6 |
 | High level | 7 | 3 |
 
-## Reproducibility
-
-Corpus preparation was performed using the notebook at
-`notebooks/corpus_preparation.ipynb`.
-
-The preparation process produced:
-
-- `corpus_20k.parquet`
-- `questions_dev.jsonl`
-- `questions_heldout.jsonl`
-- `selection_manifest.json`
-
-The selection manifest recorded selected document IDs,
-question split membership, source distributions and
-evidence coverage statistics.
-
-## Limitations
+### Limitations
 
 The selected corpus was an evidence-aware subset rather than
 a random sample of the complete benchmark. Gold evidence IDs
@@ -119,9 +120,15 @@ Explicit-evidence coverage did not establish answerability
 for high-level questions or validate abstention expectations
 within the reduced corpus.
 
-## Dense retrieval baseline
+## Retrieval experiments
 
-### Experimental configuration
+The primary retrieval selection metric was document-level Recall@5.
+Experiment comparisons use the same eligible development questions
+unless explicitly stated otherwise.
+
+### Dense retrieval baseline
+
+#### Experimental configuration
 
 Fixed-token chunk sizes of 384 and 510 were evaluated with a shared overlap of 64 tokens.
 Both configurations used the same 20,000-document corpus and BAAI/bge-base-en-v1.5 embedding model.
@@ -150,7 +157,7 @@ Boundary adjustments were required for 581 chunks.
 Query embeddings used the BGE retrieval instruction `Represent this sentence for searching relevant passages: `.
 Document embeddings did not use this instruction.
 
-### Retrieval evaluation
+#### Retrieval evaluation
 
 The same 329 development questions with explicit evidence document IDs were evaluated in both configurations.
 The remaining 21 development questions were excluded from document-level retrieval metrics.
@@ -170,7 +177,7 @@ Metrics were calculated per question and macro-averaged.
 
 Retrieval latency included query embedding, remote vector search and document-ID deduplication. One warm-up query was excluded from latency statistics.
 
-### Development retrieval results
+#### Development retrieval results
 
 | Metric | 384 tokens | 510 tokens |
 | --- | ---: | ---: |
@@ -187,7 +194,7 @@ Retrieval latency included query embedding, remote vector search and document-ID
 | Hit Rate@5 | 0.7082 | 0.6991 |
 | Complete Evidence Coverage@5 | 0.6018 | 0.5957 |
 
-### Category-wise Recall@5
+#### Category-wise Recall@5
 
 | Question type | Questions | 384 tokens | 510 tokens |
 | --- | ---: | ---: | ---: |
@@ -200,7 +207,7 @@ Retrieval latency included query embedding, remote vector search and document-ID
 | project_related | 28 | 0.6690 | 0.6571 |
 | semantic | 88 | 0.3977 | 0.3864 |
 
-### Resource and latency comparison
+#### Resource and latency comparison
 
 | Metric | 384 tokens | 510 tokens |
 | --- | ---: | ---: |
@@ -211,7 +218,7 @@ Retrieval latency included query embedding, remote vector search and document-ID
 | Retrieval p95 (ms) | 263.90 | 259.87 |
 | Mean unique candidate documents | 79.39 | 82.75 |
 
-### Configuration selection
+#### Configuration selection
 
 The 384-token configuration with 64-token overlap was selected as the fixed-size dense baseline.
 It achieved higher Recall@5 and outperformed the 510-token configuration across all twelve aggregate retrieval metrics.
@@ -220,7 +227,7 @@ The larger configuration reduced raw vector storage by approximately 25%, but re
 Semantic and completeness questions had the lowest Recall@5 in the selected baseline.
 The difference between Recall@5 and Recall@100 indicated potential ranking improvement, while missing candidate evidence indicated a separate retrieval coverage limitation.
 
-### Limitations
+#### Limitations
 
 - Observed differences were modest; statistical significance was not established.
 - Latency measurements were collected in separate shared-cloud runs.
@@ -232,7 +239,7 @@ The difference between Recall@5 and Recall@100 indicated potential ranking impro
 
 The experimental notebook was retained at `notebooks/dense_retrieval_baseline.ipynb`.
 
-## Chunking strategy comparison
+### Chunking strategy comparison
 
 Fixed-token, generic recursive and source-aware chunking were evaluated on the same 20,000-document corpus and 329 development questions with explicit evidence IDs.
 
@@ -244,7 +251,7 @@ Gmail normalization decoded 3,314 of 3,522 serialized email documents. The remai
 
 The target size was 384 tokens with a target overlap of 64 tokens. Effective overlap varied at structural boundaries.
 
-### Development retrieval results
+#### Development retrieval results
 
 | Metric | Fixed 384 | Fixed 510 | Recursive 384 | Source-aware 384 |
 |---|---:|---:|---:|---:|
@@ -261,7 +268,7 @@ The target size was 384 tokens with a target overlap of 64 tokens. Effective ove
 | Hit Rate@5 | 0.708207 | 0.699088 | 0.671733 | 0.729483 |
 | Complete Evidence Coverage@5 | 0.601824 | 0.595745 | 0.559271 | 0.632219 |
 
-### Resource comparison
+#### Resource comparison
 
 | Metric | Fixed 384 | Recursive 384 | Source-aware 384 |
 |---|---:|---:|---:|
@@ -273,7 +280,7 @@ The target size was 384 tokens with a target overlap of 64 tokens. Effective ove
 | Retrieval p50 (ms) | 196.98 | 199.03 | 200.64 |
 | Retrieval p95 (ms) | 263.90 | 289.69 | 253.32 |
 
-### Strategy selection
+#### Strategy selection
 
 Source-aware chunking was selected after improving Recall@5 from 65.73% to 68.08% (+2.35 percentage points). All twelve aggregate retrieval metrics improved.
 
@@ -283,12 +290,11 @@ The fixed 384-token configuration was retained as the original baseline. The sou
 
 The additional offline processing and vector storage were accepted in exchange for improved development retrieval quality.
 
-### Limitations
+#### Limitations
 
 Semantic and conflicting-information retrieval declined despite the aggregate improvement. Structural segmentation and Gmail normalization effects were not isolated. Latency measurements were collected in separate runs. Document coverage checks did not establish character-level preservation. Held-out questions were not evaluated.
 
-
-## Hybrid retrieval and final retrieval selection
+### Hybrid retrieval and final retrieval selection
 
 The source-aware chunking strategy initially selected during
 dense retrieval evaluation was superseded by fixed 384-token
@@ -303,7 +309,7 @@ Reciprocal rank fusion used k=60 and retained at most 100
 unique candidate chunks. Document-level metrics were calculated
 after deduplicating ranked document identifiers.
 
-### Retrieval development results
+#### Retrieval development results
 
 All results used the same 329 development questions with
 explicit evidence identifiers.
@@ -340,7 +346,7 @@ Conservative fusion of original and reranked rankings also
 slightly reduced the primary metric. Reranking was therefore
 not enabled by default.
 
-### Conditional query rewriting
+#### Conditional query rewriting
 
 Rewriting activated when the dense and sparse top-ten unique
 document rankings had no overlap. The rule activated for
@@ -368,7 +374,7 @@ Rewriting was retained as a configurable quality enhancement.
 Its production default remained dependent on hosted performance
 and provider availability.
 
-### Retrieval failures and context selection
+#### Retrieval failures and context selection
 
 Complete top-five evidence was retrieved for 275 questions.
 The remaining questions included 21 ranking failures,
@@ -402,7 +408,7 @@ proxies, not answer-level RAGAS context metrics. Non-gold
 documents were potential distractors rather than confirmed
 irrelevant or hard-negative documents.
 
-### Evaluation limitations
+#### Evaluation limitations
 
 The results represented development-set experiments, not
 held-out or production performance. The corpus subset included
@@ -416,8 +422,28 @@ Aggregate results were preserved in
 `evaluation/retrieval_development.json`, with the selected
 configuration in `configs/retrieval.json`.
 
+### Consolidated retrieval scorecard
 
-## Grounded answer generation smoke test
+| Metric | Dense baseline | Weighted hybrid | Conditional rewrite |
+|---|---:|---:|---:|
+| Recall@5 | 65.7349% | 87.3930% | 88.0009% |
+| Recall@10 | 71.5467% | 89.7486% | 90.0146% |
+| Recall@20 | 75.9134% | 93.1360% | 92.9536% |
+| Recall@100 | 82.2407% | 97.0109% | 97.2541% |
+| Precision@5 | 18.9666% | 25.1064% | 25.2280% |
+| Precision@10 | 10.6383% | 13.3435% | 13.3435% |
+| nDCG@5 | 0.617347 | 0.825108 | 0.827446 |
+| nDCG@10 | 0.633582 | 0.829020 | 0.830041 |
+| MRR@5 | 0.630496 | 0.821175 | 0.822188 |
+| MRR@10 | 0.636487 | 0.823636 | 0.824046 |
+| Hit rate@5 | 70.8207% | 90.2736% | 90.8815% |
+| Complete evidence coverage@5 | 60.1824% | 82.9787% | 83.5866% |
+
+See the [machine-readable scorecard](../evaluation/retrieval_development.json).
+
+## Grounded generation
+
+### Grounded answer generation smoke test
 
 Eight development questions were selected using the first
 sorted question identifier from each of eight question
@@ -464,8 +490,64 @@ No held-out questions were used during this experiment.
 Aggregate results were preserved in
 `evaluation/generation_smoke.json`.
 
+### Consolidated development generation
 
-## Security verification methodology
+Generation used GPT-OSS-120B with medium reasoning effort,
+temperature zero and a maximum completion budget of 2,048
+tokens. Context selection used a 4,096-token estimated budget
+and a maximum of 12 chunks.
+
+The development evaluation retained 235 completed responses:
+214 explicit-evidence questions and 21 special-category
+questions. Sequential sampling was supplemented with targeted
+category sampling. Eight responses originated from prompt
+development and were separately identified.
+
+Citation normalization standardized supported reference
+formats without inventing citation identifiers or attaching
+citations to unsupported claims. Invalid responses were
+retained as failures.
+
+Generation latency excluded retrieval and request pacing.
+Structural validation did not establish factual correctness,
+faithfulness or citation support.
+
+The special-category retrieval experiment used reversed
+fusion weights relative to the selected configuration.
+Its results were retained as exploratory observations rather
+than a controlled measurement of the selected pipeline.
+
+Semantic evaluation remained pending. The held-out split
+was not used during this development stage.
+
+### Final development generation summary
+
+| Measurement | Result |
+|---|---:|
+| Completed responses | 235 |
+| Structurally valid | 224 |
+| Structural validation rate | 95.32% |
+| Answered | 194 |
+| Partial | 13 |
+| Insufficient evidence | 17 |
+| Validation failures | 11 |
+| Provider-blocked questions | 1 |
+| Intentionally ungenerated development questions | 114 |
+| Generation p50 | 2.96 s |
+| Generation p95 | 6.59 s |
+
+The 235 responses are not a representative complete development-set
+sample. Eight prompt-development cases and 21 exploratory
+special-category cases require separate identification.
+
+Semantic correctness, faithfulness, citation support and
+abstention accuracy remain independent evaluation objectives.
+
+[Development generation scorecard](../evaluation/generation_development.json)
+
+## Security verification
+
+### Security verification methodology
 
 Document permissions were assigned deterministically from document
 identifiers using SHA-256. The resulting distribution contained
@@ -504,32 +586,114 @@ authorization, not semantic citation correctness. Permission
 assignments were simulated, and the measured results apply only to
 the tested scenarios.
 
-## Consolidated development generation
+### Application and deployment safeguards
 
-Generation used GPT-OSS-120B with medium reasoning effort,
-temperature zero and a maximum completion budget of 2,048
-tokens. Context selection used a 4,096-token estimated budget
-and a maximum of 12 chunks.
+The authenticated application integrates authorization with query
+encoding, both retrieval branches, evidence hydration, prompt
+construction and citation validation.
 
-The development evaluation retained 235 completed responses:
-214 explicit-evidence questions and 21 special-category
-questions. Sequential sampling was supplemented with targeted
-category sampling. Eight responses originated from prompt
-development and were separately identified.
+Public-demo mode restricts authentication and inference to viewer
+accounts. Login and inference limits are persisted locally using
+SQLite. Nineteen public API security integration checks passed,
+including request validation, privileged-role rejection, session
+revocation and quota persistence after restart.
 
-Citation normalization standardized supported reference
-formats without inventing citation identifiers or attaching
-citations to unsupported claims. Invalid responses were
-retained as failures.
+These checks used controlled inference fixtures. Hosted persistence
+and production adversarial resistance remain separate concerns.
 
-Generation latency excluded retrieval and request pacing.
-Structural validation did not establish factual correctness,
-faithfulness or citation support.
+[Security scorecard](../evaluation/security_verification.json)
 
-The special-category retrieval experiment used reversed
-fusion weights relative to the selected configuration.
-Its results were retained as exploratory observations rather
-than a controlled measurement of the selected pipeline.
+[Deployment safeguards scorecard](../evaluation/deployment_security_verification.json)
 
-Semantic evaluation remained pending. The held-out split
-was not used during this development stage.
+## Runtime and deployment
+
+### Lightweight embedding compatibility
+
+FastEmbed with ONNX Runtime replaced the heavyweight local
+embedding runtime. Ten sampled document embeddings achieved mean
+cosine similarity of 0.999994 and minimum similarity of 0.999992
+relative to stored embeddings.
+
+This compatibility screen does not establish identical retrieval
+quality over the complete benchmark.
+
+### Authorized retrieval optimization
+
+| Local probe | Before | After | Observed reduction |
+|---|---:|---:|---:|
+| Admin | 16.17 s | 4.96 s | 69.33% |
+| Viewer | 4.76 s | 2.83 s | 40.69% |
+
+Ranking, payload, context and rewrite-decision equivalence were
+verified for the tested probes. These observations are not
+representative percentile latency benchmarks.
+
+The rewrite workflow was reduced from three hybrid searches to
+two by reusing the original authorized retrieval result.
+
+### Cloud feasibility
+
+CPU embedding initialization and inference were verified using
+a dedicated Streamlit Cloud feasibility application.
+
+The complete hosted backend, persistent authentication and quota
+storage remain to be verified.
+
+- [Embedding runtime results](../evaluation/embedding_runtime.json)
+- [Pipeline verification](../evaluation/pipeline_verification.json)
+- [Application verification](../evaluation/application_verification.json)
+
+## Final evaluation protocol
+
+The following protocol is planned for evaluation after model,
+retrieval and prompt configurations are frozen.
+
+- Evaluate the 150 previously unused held-out question IDs.
+- Calculate document-retrieval metrics on the 141 questions
+  possessing explicit evidence identifiers.
+- Evaluate answer correctness, faithfulness and citation support
+  using a documented independent judging procedure.
+- Assess the six information-not-found questions separately
+  for appropriate abstention.
+- Assess the three high-level questions for grounded synthesis.
+- Retain generation validation failures and provider blocks in
+  the operational scorecard.
+- Report conditional semantic scores with their eligible
+  denominators, alongside end-to-end success and coverage.
+- Use paired question sets when comparing answer quality.
+- Document corpus answerability and evidence-selection
+  limitations without retrospectively excluding difficult cases.
+
+Held-out question identities must not influence subsequent
+configuration tuning. No held-out result is claimed at this stage.
+
+## Reproducibility
+
+Corpus preparation was performed using the notebook at
+`notebooks/corpus_preparation.ipynb`.
+
+The preparation process produced:
+
+- `corpus_20k.parquet`
+- `questions_dev.jsonl`
+- `questions_heldout.jsonl`
+- `selection_manifest.json`
+
+The selection manifest recorded selected document IDs,
+question split membership, source distributions and
+evidence coverage statistics.
+
+### Experiment artifacts
+
+- [Corpus preparation notebook](../notebooks/corpus_preparation.ipynb)
+- [Dense retrieval notebook](../notebooks/dense_retrieval_baseline.ipynb)
+- [Chunking comparison notebook](../notebooks/chunking_comparison.ipynb)
+- [Selected retrieval configuration](../configs/retrieval.json)
+- [Selected generation configuration](../configs/generation.json)
+
+Large datasets, embedding arrays, raw generated answers,
+credentials and authentication databases are not committed.
+Complete replay requires access to the benchmark data,
+private artifacts and configured external services.
+
+[Back to project overview](../README.md)
