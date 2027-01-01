@@ -13,17 +13,20 @@
 </p>
 
 <p align="center">
-  <a href="#overview">Overview</a> ·
-  <a href="#evaluation-results">Results</a> ·
+  <a href="#project-summary">Overview</a> ·
+  <a href="#final-retrieval-ablation">Results</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#security">Security</a> ·
   <a href="#getting-started">Getting Started</a> ·
+  <a href="#technical-deep-dive">Technical Deep Dive</a> ·
   <a href="#documentation">Documentation</a>
 </p>
 
 ---
 
-## Overview
+## Project summary
+
+### Overview
 
 Enterprise Intelligence AI is an authenticated retrieval-augmented
 generation (RAG) application designed to retrieve, synthesize and
@@ -37,25 +40,26 @@ Rather than relying exclusively on vector similarity, the system
 combines lexical and semantic retrieval, conditional query rewriting
 and token-budgeted evidence selection.
 
-### Performance highlights
+### Key achievements
 
-| Metric | Verified result |
+| Measurement | Result |
 |---|---:|
 | Indexed enterprise documents | **20,000** |
 | Knowledge source types | **9** |
 | Indexed chunks | **85,160** |
-| Development retrieval questions | **329** |
-| Optimized Recall@5 | **88.00%** |
-| Recall@100 | **97.25%** |
-| Development generation structural validation | **95.32%** |
+| Recall@5 | **65.73% to 88.00%** |
+| Relative Recall@5 improvement | **33.87%** |
+| Complete evidence coverage@5 | **60.18% to 83.59%** |
+| Development structural validation | **95.32%** |
 | Automated regression tests | **51 passed** |
 
-> Retrieval results are development-set measurements on a curated
-> benchmark corpus. Structural validation is not semantic answer
-> accuracy. See the [evaluation methodology](docs/EVALUATION_METHODOLOGY.md)
-> for experimental scope and qualifications.
+![Retrieval engineering progression](docs/assets/retrieval_progression.svg)
 
-## Key capabilities
+Retrieval measurements are based on 329 explicit-evidence
+development questions. Structural validation measures response
+format and citation-reference validity, not semantic correctness.
+
+### Key capabilities
 
 | Capability | Implementation |
 |---|---|
@@ -68,77 +72,7 @@ and token-budgeted evidence selection.
 | ⚡ Efficient inference | Lightweight ONNX-based embedding runtime |
 | 🖥️ Interactive application | Streamlit frontend and FastAPI backend |
 
-## Evaluation results
-
-### Retrieval performance
-
-All three configurations below were evaluated on the same
-329 explicit-evidence development questions.
-
-| Metric | Dense baseline | Weighted hybrid | Hybrid + rewrite |
-|---|---:|---:|---:|
-| Recall@5 | 65.73% | 87.39% | **88.00%** |
-| Recall@10 | 71.55% | 89.75% | **90.01%** |
-| Recall@20 | 75.91% | **93.14%** | 92.95% |
-| Recall@100 | 82.24% | 97.01% | **97.25%** |
-| Precision@5 | 18.97% | 25.11% | **25.23%** |
-| Precision@10 | 10.64% | 13.34% | 13.34% |
-| nDCG@5 | 0.6173 | 0.8251 | **0.8274** |
-| nDCG@10 | 0.6336 | 0.8290 | **0.8300** |
-| MRR@5 | 0.6305 | 0.8212 | **0.8222** |
-| MRR@10 | 0.6365 | 0.8236 | **0.8240** |
-| Hit rate@5 | 70.82% | 90.27% | **90.88%** |
-| Complete evidence coverage@5 | 60.18% | 82.98% | **83.59%** |
-
-**Recall@5 improved by 22.27 percentage points, representing
-approximately 33.87% relative improvement over the dense baseline.**
-
-### Retrieval optimization progression
-
-| Configuration | Recall@5 |
-|---|---:|
-| Fixed-token dense baseline | 65.73% |
-| Source-aware dense retrieval | 68.08% |
-| Source-aware equal-weight hybrid | 78.69% |
-| Fixed-token BM25 | 87.01% |
-| Fixed-token weighted hybrid | 87.39% |
-| Conditional query rewriting | **88.00%** |
-
-### Context quality
-
-| Document-level metric | Dense context | Optimized context |
-|---|---:|---:|
-| Document recall | 71.12% | **89.93%** |
-| Document precision | 13.49% | **19.27%** |
-| Complete evidence coverage | 65.96% | **86.93%** |
-| Multi-document complete coverage | 43.08% | **72.31%** |
-
-These are document-level evidence coverage measurements, not
-semantic answer-level context evaluation scores.
-
-### Grounded generation
-
-| Measurement | Development result |
-|---|---:|
-| Completed responses | 235 |
-| Question categories represented | 10 |
-| Structurally valid responses | 224 |
-| Structural validation rate | **95.32%** |
-| Answered | 194 |
-| Partial | 13 |
-| Insufficient evidence | 17 |
-| Validation failures | 11 |
-| Generation latency p50 | 2.96 s |
-| Generation latency p95 | 6.59 s |
-
-The generation sample includes exploratory and prompt-development
-cases. Independent semantic evaluation and held-out evaluation
-remain pending.
-
-Detailed results: [Retrieval scorecard](evaluation/retrieval_development.json)
-· [Generation scorecard](evaluation/generation_development.json)
-
-## Architecture
+### Architecture
 
 ```mermaid
 flowchart TD
@@ -172,7 +106,35 @@ Every retrieval branch applies the authenticated document allowlist
 before candidate selection. Authorization is checked again during
 evidence hydration, context construction and citation validation.
 
-## Knowledge corpus
+### Technology stack
+
+| Layer | Technologies |
+|---|---|
+| Language | Python 3.11 |
+| Frontend | Streamlit |
+| Backend | FastAPI, Uvicorn |
+| Vector database | Qdrant |
+| Dense embeddings | BGE-base-en-v1.5, FastEmbed, ONNX Runtime |
+| Sparse retrieval | BM25 |
+| LLM inference | GPT-OSS-120B through Qubrid |
+| Authentication and quotas | SQLite |
+| Experimentation | Kaggle, Hugging Face Datasets |
+| Dependency management | uv |
+| Testing and quality | Pytest, Ruff, GitHub Actions |
+
+### Application status
+
+The authenticated application has been verified locally.
+Cloud embedding feasibility has also been verified.
+
+[Cloud runtime verification](https://enterprise-intelligence-ai.streamlit.app/)
+is a feasibility page, not the full hosted application.
+Independent semantic evaluation, held-out evaluation and full
+deployment remain pending.
+
+## Technical deep dive
+
+### Knowledge corpus
 
 The indexed corpus contains 20,000 unique enterprise knowledge
 documents representing nine source types.
@@ -194,9 +156,15 @@ The evaluation uses 350 development and 150 held-out benchmark
 questions. Corpus construction and benchmark attribution are
 documented in the [methodology](docs/EVALUATION_METHODOLOGY.md#corpus-and-benchmark-design).
 
-## Retrieval engineering
+### Retrieval engineering
 
-### Chunking strategy selection
+#### Establishing the dense baseline
+
+The initial experiments isolated chunking as a retrieval variable.
+Fixed-token, recursive and source-aware segmentation were compared
+using the same dense embedding model and candidate depth.
+
+#### Chunking strategy selection
 
 | Strategy | Chunks | Dense Recall@5 | Weighted hybrid Recall@5 |
 |---|---:|---:|---:|
@@ -208,7 +176,72 @@ documented in the [methodology](docs/EVALUATION_METHODOLOGY.md#corpus-and-benchm
 Fixed-token chunking was selected after evaluating retrieval
 strategies jointly rather than optimizing dense retrieval alone.
 
-### Selected configuration
+Source-aware segmentation initially produced the strongest dense
+Recall@5. However, selecting chunking solely on dense retrieval
+would have overlooked its interaction with lexical search.
+
+#### Introducing lexical and hybrid retrieval
+
+Enterprise evidence often contains exact identifiers, technical
+terminology and project-specific vocabulary. BM25 was introduced
+to complement semantic similarity.
+
+Fixed-token BM25 substantially improved Recall@5. Equal-weight
+fusion did not outperform BM25 alone, motivating sparse-dominant
+weighted reciprocal rank fusion.
+
+Joint evaluation of chunking and hybrid retrieval established
+fixed 384-token segmentation as the selected configuration.
+It required fewer chunks than the recursive and source-aware
+alternatives while achieving higher weighted-hybrid Recall@5.
+
+#### Final retrieval ablation
+
+| Configuration | R@5 | P@5 | MRR@10 | nDCG@10 | P50 | P95 |
+|---|---:|---:|---:|---:|---:|---:|
+| Dense (Fixed 384, baseline) | 65.73 | 18.97 | 63.65 | 63.36 | 196.98 ms | 263.90 ms |
+| Dense (Fixed 510) | 64.72 | 18.66 | 62.29 | 62.27 | 199.19 ms | 259.87 ms |
+| Dense (Recursive 384) | 61.72 | 17.99 | 60.36 | 60.02 | 199.03 ms | 289.69 ms |
+| Dense (Source-aware 384) | 68.08 | 19.51 | 63.98 | 63.78 | 200.64 ms | 253.32 ms |
+| BM25 (Fixed 384) | 87.01 | 24.56 | 82.40 | 82.95 | 181.23 ms | 190.07 ms |
+| Hybrid 50:50 (Fixed 384) | 79.19 | 22.80 | 74.75 | 76.49 | Offline only | Offline only |
+| Hybrid 90:10 (Fixed 384, Fast) | 87.39 | 25.11 | 82.36 | 82.90 | Offline only | Offline only |
+| Hybrid + reranking (Fixed 384) | 81.99 | 22.74 | 77.81 | 78.28 | Offline only | Offline only |
+| **Hybrid + rewrite (Fixed 384, Enhanced)** | **88.00** | **25.23** | **82.40** | **83.00** | Not measured | Not measured |
+
+Scores are expressed on a 0-100 scale. Chunk sizes are in tokens.
+Hybrid weights use BM25:dense ordering. All configurations use
+a 100-chunk candidate limit before document-level evaluation.
+
+P50 and P95 represent measured live retrieval latency where
+available. Offline-only configurations reuse saved rankings or
+offline candidate scores. Their processing times are not
+substitutes for complete live retrieval latency.
+
+#### Why reranking was rejected
+
+Full cross-encoder reranking reduced Recall@5 from 87.39% to
+81.99%. Conservative rank fusion was also evaluated but did
+not outperform the selected weighted hybrid configuration.
+
+The default pipeline therefore excludes cross-encoder reranking.
+This avoids extra model computation without sacrificing the
+observed retrieval quality.
+
+#### Why rewriting is conditional
+
+Query rewriting is activated when the dense and sparse top-ten
+document sets have no overlap.
+
+Only 44 of 329 development questions activated rewriting.
+Recall@5 on this subset improved from 64.02% to 68.56%,
+while overall Recall@5 increased from 87.39% to 88.00%.
+
+Fast mode retains weighted hybrid retrieval without rewriting.
+Enhanced mode permits conditional rewriting when additional
+retrieval refinement is needed.
+
+#### Selected configuration
 
 | Parameter | Value |
 |---|---|
@@ -231,9 +264,58 @@ Fast mode avoids the additional rewrite request.
 
 [Retrieval configuration](configs/retrieval.json)
 
-## Security
+[Detailed evaluation methodology](docs/EVALUATION_METHODOLOGY.md)
+and [engineering failure log](docs/FAILURE_LOG.md) retain
+additional configurations, experimental metrics and limitations.
 
-### Role-based document access
+### Context selection and grounded generation
+
+Retrieving relevant documents is not sufficient if their
+evidence never reaches the language model. Context selection
+therefore uses ranked, deduplicated chunks within a fixed
+token budget.
+
+#### Evidence coverage
+
+| Document-level metric | Dense context | Optimized context |
+|---|---:|---:|
+| Document recall | 71.12% | **89.93%** |
+| Document precision | 13.49% | **19.27%** |
+| Complete evidence coverage | 65.96% | **86.93%** |
+| Multi-document complete coverage | 43.08% | **72.31%** |
+
+These are document-level evidence coverage measurements, not
+semantic answer-level context evaluation scores.
+
+Complete multi-document context coverage improved from 43.08%
+to 72.31%, demonstrating stronger evidence availability for
+questions requiring information across documents.
+
+#### Grounded generation
+
+| Measurement | Development result |
+|---|---:|
+| Completed responses | 235 |
+| Question categories represented | 10 |
+| Structurally valid responses | 224 |
+| Structural validation rate | **95.32%** |
+| Answered | 194 |
+| Partial | 13 |
+| Insufficient evidence | 17 |
+| Validation failures | 11 |
+| Generation latency p50 | 2.96 s |
+| Generation latency p95 | 6.59 s |
+
+The generation sample includes exploratory and prompt-development
+cases. Independent semantic evaluation and held-out evaluation
+remain pending.
+
+Detailed results: [Retrieval scorecard](evaluation/retrieval_development.json)
+· [Generation scorecard](evaluation/generation_development.json)
+
+### Security
+
+#### Role-based document access
 
 | Permission | Admin | Analyst | Viewer |
 |---|:---:|:---:|:---:|
@@ -245,7 +327,7 @@ Fast mode avoids the additional rewrite request.
 Document permissions are simulated reproducibly for demonstration
 and security verification.
 
-### Security controls
+#### Security controls
 
 - Salted password hashing and expiring authenticated sessions.
 - Server-side role and document permission resolution.
@@ -256,7 +338,7 @@ and security verification.
 - Persistent local request quotas and login rate limits.
 - Environment-based credential management.
 
-### Verified security results
+#### Verified security results
 
 | Verification | Result |
 |---|---:|
@@ -275,7 +357,7 @@ production security certification.
 [Security verification](evaluation/security_verification.json)
 · [Deployment safeguards](evaluation/deployment_security_verification.json)
 
-## Performance optimization
+### Performance optimization
 
 The application uses FastEmbed and ONNX Runtime rather than
 loading a heavyweight PyTorch embedding runtime.
@@ -297,23 +379,23 @@ representative production latency benchmarks.
 · [Runtime verification](evaluation/pipeline_verification.json)
 · [Application verification](evaluation/application_verification.json)
 
-## Technology stack
+#### Measured processing overhead
 
-| Layer | Technologies |
-|---|---|
-| Language | Python 3.11 |
-| Frontend | Streamlit |
-| Backend | FastAPI, Uvicorn |
-| Vector database | Qdrant |
-| Dense embeddings | BGE-base-en-v1.5, FastEmbed, ONNX Runtime |
-| Sparse retrieval | BM25 |
-| LLM inference | GPT-OSS-120B through Qubrid |
-| Authentication and quotas | SQLite |
-| Experimentation | Kaggle, Hugging Face Datasets |
-| Dependency management | uv |
-| Testing and quality | Pytest, Ruff, GitHub Actions |
+| Measurement | P50 | P95 |
+|---|---:|---:|
+| Shared offline cross-encoder scoring | 220.35 ms | 251.20 ms |
+| Additional rewrite latency, activated questions | 1.393 s | 1.741 s |
+| Development answer generation | 2.96 s | 6.59 s |
+| Offline ranked context selection | 0.089 ms | 0.117 ms |
 
-## Repository structure
+These measurements cover different processing stages and
+experimental environments. They must not be added together
+or interpreted as representative end-to-end application latency.
+
+The final paired evaluation will report representative
+end-to-end latency and inference cost separately.
+
+### Repository structure
 
 ```text
 enterprise-intelligence-ai/
@@ -342,9 +424,9 @@ enterprise-intelligence-ai/
 └── uv.lock                     Locked dependencies
 ```
 
-## Getting started
+### Getting started
 
-### Local setup
+#### Local setup
 
 Requirements: Python 3.11, uv and access to the required
 Qdrant collections and Qubrid API.
@@ -370,13 +452,13 @@ authentication databases are intentionally excluded from Git.
 Clean-environment provisioning and deployment instructions will
 be expanded once the hosted application is finalized.
 
-### Start the backend
+#### Start the backend
 
 ```powershell
 uv run --locked uvicorn enterprise_intelligence_ai.api:app --host 127.0.0.1 --port 8000
 ```
 
-### Start the frontend
+#### Start the frontend
 
 In a separate terminal:
 
@@ -390,7 +472,7 @@ uv run --locked streamlit run streamlit_app.py --server.address 127.0.0.1 --serv
 | Backend | http://127.0.0.1:8000 |
 | Interactive API documentation | http://127.0.0.1:8000/docs |
 
-### API reference
+#### API reference
 
 | Method | Endpoint | Purpose |
 |---|---|---|
@@ -400,7 +482,7 @@ uv run --locked streamlit run streamlit_app.py --server.address 127.0.0.1 --serv
 | POST | /auth/logout | Revoke session |
 | POST | /ask | Authorized knowledge retrieval and answer generation |
 
-### Quality checks
+#### Quality checks
 
 ```powershell
 uv run --locked ruff check .
@@ -413,7 +495,7 @@ The latest local application-security milestone passed
 
 [GitHub Actions](https://github.com/ashwinichaudhary97/enterprise-intelligence-ai/actions)
 
-## Documentation
+### Documentation
 
 | Resource | Description |
 |---|---|
@@ -427,7 +509,7 @@ The latest local application-security milestone passed
 | [Application results](evaluation/application_verification.json) | Application and optimization verification |
 | [Deployment security](evaluation/deployment_security_verification.json) | Public-demo safeguards |
 
-### Experimental notebooks
+#### Experimental notebooks
 
 - [Corpus preparation](notebooks/corpus_preparation.ipynb)
 - [Dense retrieval baseline](notebooks/dense_retrieval_baseline.ipynb)
@@ -436,7 +518,7 @@ The latest local application-security milestone passed
 Notebooks retain the research workflow. Application functionality
 is implemented in reusable Python modules.
 
-## Project status
+### Project status
 
 | Milestone | Status |
 |---|---|
