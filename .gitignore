@@ -18,3 +18,6 @@ artifacts/
 # Temporary files
 *.log
 .ipynb_checkpoints/
+
+# Streamlit deployment secrets
+.streamlit/secrets.toml

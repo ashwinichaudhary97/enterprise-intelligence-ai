@@ -8,6 +8,8 @@ from typing import Annotated, Literal
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 from qdrant_client import QdrantClient
@@ -16,6 +18,7 @@ from enterprise_intelligence_ai.authentication import AuthStore
 from enterprise_intelligence_ai.embeddings import QueryEmbedder
 from enterprise_intelligence_ai.llm import LLMClient
 from enterprise_intelligence_ai.pipeline import RAGPipeline
+from enterprise_intelligence_ai.request_limits import RequestLimits
 from enterprise_intelligence_ai.secure_retrieval import SecureRetriever
 from enterprise_intelligence_ai.service import RAGService
 
@@ -48,7 +51,7 @@ class AskRequest(BaseModel):
 
     question: str = Field(min_length=1, max_length=4000)
     source_type: SourceType | None = None
-    enable_rewrite: bool = True
+    enable_rewrite: bool = False
 
 
 @asynccontextmanager
@@ -109,6 +112,22 @@ async def lifespan(app: FastAPI):
 
     app.state.inference_lock = Lock()
 
+    public_mode = os.environ.get("EIAI_PUBLIC_MODE", "false").strip().lower()
+
+    if public_mode not in {"true", "false"}:
+        raise RuntimeError("Invalid public mode configuration.")
+
+    app.state.public_mode = public_mode == "true"
+
+    app.state.request_limits = RequestLimits(database_path)
+
+    app.state.daily_account_limit = int(os.environ.get("EIAI_DAILY_ACCOUNT_LIMIT", "30"))
+
+    app.state.daily_global_limit = int(os.environ.get("EIAI_DAILY_GLOBAL_LIMIT", "100"))
+
+    if not (0 < app.state.daily_account_limit <= app.state.daily_global_limit):
+        raise RuntimeError("Invalid daily request limits.")
+
     try:
         yield
 
@@ -123,6 +142,36 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def safe_validation_error(request, exc):
+
+    return JSONResponse(
+        status_code=422,
+        content={"detail": "Invalid request."},
+    )
+
+
+def enforce_limits(request, limits):
+
+    retry_after = request.app.state.request_limits.consume(limits)
+
+    if retry_after:
+        raise HTTPException(
+            status_code=429,
+            detail="Request limit reached. Please retry later.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+
+def enforce_public_role(request, identity):
+
+    if request.app.state.public_mode and identity.role.value != "viewer":
+        raise HTTPException(
+            status_code=403,
+            detail="Access denied.",
+        )
 
 
 def require_token(
@@ -154,6 +203,25 @@ def health():
 @app.post("/auth/login")
 def login(body: LoginRequest, request: Request):
 
+    enforce_limits(
+        request,
+        [
+            ("login_global", "all", 60, 60),
+        ],
+    )
+
+    enforce_limits(
+        request,
+        [
+            (
+                "login_account",
+                body.username.strip().lower(),
+                60,
+                5,
+            ),
+        ],
+    )
+
     try:
         token = request.app.state.auth.authenticate(
             body.username,
@@ -164,6 +232,16 @@ def login(body: LoginRequest, request: Request):
         token = None
 
     if not token:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid credentials.",
+        )
+
+    identity = request.app.state.auth.resolve_identity(token)
+
+    if request.app.state.public_mode and identity.role.value != "viewer":
+        request.app.state.auth.revoke_session(token)
+
         raise HTTPException(
             status_code=401,
             detail="Invalid credentials.",
@@ -192,6 +270,8 @@ def current_user(
             status_code=401,
             detail="Invalid or expired session.",
         ) from None
+
+    enforce_public_role(request, identity)
 
     return {
         "username": identity.username,
@@ -239,6 +319,8 @@ def ask(
             detail="Invalid or expired session.",
         ) from None
 
+    enforce_public_role(request, identity)
+
     lock = request.app.state.inference_lock
 
     if not lock.acquire(blocking=False):
@@ -249,6 +331,30 @@ def ask(
         )
 
     try:
+        enforce_limits(
+            request,
+            [
+                (
+                    "ask_minute",
+                    identity.username,
+                    60,
+                    5,
+                ),
+                (
+                    "ask_account_day",
+                    identity.username,
+                    86400,
+                    request.app.state.daily_account_limit,
+                ),
+                (
+                    "ask_global_day",
+                    "all",
+                    86400,
+                    request.app.state.daily_global_limit,
+                ),
+            ],
+        )
+
         result = request.app.state.pipeline.ask(
             session_token=token,
             question=body.question,

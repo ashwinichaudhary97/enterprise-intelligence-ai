@@ -83,6 +83,26 @@ def api_request(method, endpoint, payload=None):
         st.error("Access denied.")
         return None
 
+    if response.status_code == 429:
+        retry_after = response.headers.get("Retry-After", "")
+
+        if retry_after.isdigit():
+            seconds = int(retry_after)
+
+            if seconds < 60:
+                wait = f"{seconds} seconds"
+            elif seconds < 3600:
+                wait = f"{(seconds + 59) // 60} minutes"
+            else:
+                wait = f"{(seconds + 3599) // 3600} hours"
+
+            st.warning(f"Demo request limit reached. Retry in {wait}.")
+
+        else:
+            st.warning("Demo request limit reached. Please retry later.")
+
+        return None
+
     if response.status_code == 503:
         st.warning("The service is busy. Please retry shortly.")
         return None
@@ -189,10 +209,7 @@ def render_answer(result):
 
     st.subheader("Answer")
 
-    st.markdown(
-        result.get("answer") or "No validated answer available.",
-        unsafe_allow_html=False,
-    )
+    st.text(result.get("answer") or "No validated answer available.")
 
     if result.get("citation_reference_valid"):
         st.caption("Citation references validated. Semantic correctness is not guaranteed.")
