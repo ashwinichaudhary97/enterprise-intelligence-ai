@@ -34,4 +34,4 @@ jobs:
 
       - name: Run tests
         if: ${{ hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') != '' }}
-        run: uv run --locked pytest
+        run: uv run --locked python -m pytest
