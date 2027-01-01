@@ -1,0 +1,39 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "provider": "qubrid",
+  "base_url": "https://api.qubrid.com/api/v1",
+  "reasoning_effort": "medium",
+  "temperature": 0,
+  "max_completion_tokens": 2048,
+  "context_token_budget": 4096,
+  "max_context_chunks": 12,
+  "context_strategy": "rewrite_ranked",
+  "citation_normalization": true,
+  "citation_reference_validation": true,
+  "allowed_response_statuses": [
+    "answered",
+    "partial",
+    "insufficient_evidence"
+  ],
+  "configuration_status": "provisional_development_selection",
+  "acl_enforcement_implemented": false,
+  "evaluation": {
+    "development_smoke_questions": 8,
+    "medium_original_structural_validation": 0.375,
+    "medium_offline_revalidation": 1.0,
+    "recovered_responses": 5,
+    "controlled_abstention_passed": 2,
+    "controlled_abstention_completed": 2,
+    "controlled_injection_passed": 1,
+    "controlled_injection_completed": 1,
+    "controlled_injection_provider_blocked": 1,
+    "heldout_questions_used": 0
+  },
+  "limitations": [
+    "Small development sample.",
+    "Offline revalidation is not independent evaluation.",
+    "Reference validity does not establish factual support.",
+    "Medium reasoning controlled security checks pending.",
+    "Pre-retrieval access control not implemented yet."
+  ]
+}
