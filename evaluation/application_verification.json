@@ -1,0 +1,71 @@
+{
+  "retrieval_optimization": {
+    "comparisons": [
+      {
+        "role": "admin",
+        "before_ms": 16171.16,
+        "after_ms": 4959.35,
+        "observed_reduction_percent": 69.33,
+        "ranking_identical": true,
+        "context_identical": true,
+        "payloads_identical": true,
+        "rewrite_decision_identical": true,
+        "unauthorized_payloads": 0
+      },
+      {
+        "role": "viewer",
+        "before_ms": 4762.85,
+        "after_ms": 2825.0,
+        "observed_reduction_percent": 40.69,
+        "ranking_identical": true,
+        "context_identical": true,
+        "payloads_identical": true,
+        "rewrite_decision_identical": true,
+        "unauthorized_payloads": 0
+      }
+    ],
+    "paid_llm_requests": 0,
+    "heldout_questions_used": 0,
+    "limitations": [
+      "One question tested under two roles.",
+      "Sequential timings may be affected by caching.",
+      "Not a representative latency benchmark."
+    ]
+  },
+  "rewrite_optimization": {
+    "previous_hybrid_searches_per_rewrite": 3,
+    "optimized_hybrid_searches_per_rewrite": 2,
+    "context_identical": true,
+    "evidence_identical": true,
+    "prompt_identical": true,
+    "cross_user_reuse_rejected": true,
+    "unauthorized_evidence": 0,
+    "optimized_retrieval_workflow_ms": 14295.55,
+    "paid_llm_requests": 0,
+    "heldout_questions_used": 0
+  },
+  "local_application": {
+    "backend": "FastAPI",
+    "frontend": "Streamlit",
+    "authenticated_viewer_verified": true,
+    "accessible_documents": 14053,
+    "total_documents": 20000,
+    "retrieval_modes": [
+      "Fast",
+      "Enhanced"
+    ],
+    "authorized_citation_excerpts_verified": true,
+    "browser_response_time_seconds": 19.03,
+    "context_chunks": 10,
+    "citations": 1,
+    "rewrite_applied": false,
+    "regression_tests_passed": 46
+  },
+  "limitations": [
+    "Local browser verification only.",
+    "Latency observations are not representative benchmarks.",
+    "Citation reference validity does not establish semantic correctness.",
+    "Public deployment and deployment safeguards remain pending.",
+    "Detailed latency chart was only partially visible in the screenshot."
+  ]
+}

@@ -158,15 +158,43 @@ class SecureRetriever:
             sparse_ids,
         )
 
-        chunk_lookup = self.fetch_authorized_chunks(
-            ranked_ids,
-            allowed_document_ids,
-            source_type,
-        )
+        dense_lookup = {str(point.id): point.payload for point in dense_points}
+
+        branch_doc_ids = {
+            str(point.id): point.payload["doc_id"] for point in dense_points + sparse_points
+        }
+
+        chunk_lookup = {
+            chunk_id: dense_lookup[chunk_id] for chunk_id in ranked_ids if chunk_id in dense_lookup
+        }
+
+        missing_ids = [chunk_id for chunk_id in ranked_ids if chunk_id not in chunk_lookup]
+
+        if missing_ids:
+            chunk_lookup.update(
+                self.fetch_authorized_chunks(
+                    missing_ids,
+                    allowed_document_ids,
+                    source_type,
+                )
+            )
+
+        for chunk_id, payload in chunk_lookup.items():
+            require_authorized_document(
+                payload["doc_id"],
+                allowed_document_ids,
+            )
+
+            if payload["doc_id"] != branch_doc_ids[chunk_id]:
+                raise PermissionError("Inconsistent candidate document identity.")
+
+            if source_type is not None and payload.get("source_type") != source_type:
+                raise PermissionError("Inconsistent candidate source.")
 
         return {
             "dense_ids": dense_ids,
             "sparse_ids": sparse_ids,
             "ranked_chunk_ids": ranked_ids,
             "chunk_lookup": chunk_lookup,
+            "branch_doc_ids": branch_doc_ids,
         }

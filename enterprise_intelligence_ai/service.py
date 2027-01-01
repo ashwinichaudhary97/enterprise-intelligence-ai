@@ -59,6 +59,7 @@ class RAGService:
         sparse_vector: models.SparseVector,
         source_type: str | None = None,
         rewritten_vectors: tuple | None = None,
+        original_retrieval: dict | None = None,
     ) -> dict:
 
         identity, allowed_ids = self._resolve_permissions(session_token)
@@ -66,35 +67,66 @@ class RAGService:
         if not isinstance(question, str) or not question.strip():
             raise ValueError("Question cannot be empty.")
 
-        original = self.retriever.search_hybrid(
-            dense_vector,
-            sparse_vector,
-            allowed_ids,
-            source_type,
-        )
+        if original_retrieval is None:
+            original = self.retriever.search_hybrid(
+                dense_vector,
+                sparse_vector,
+                allowed_ids,
+                source_type,
+            )
+        else:
+            original = original_retrieval
+
+            if (
+                original["username"] != identity.username
+                or original["role"] != identity.role.value
+                or original["source_type"] != source_type
+                or original["question"] != question
+                or original["allowed_ids"] != allowed_ids
+            ):
+                raise PermissionError("Original retrieval authorization changed.")
+
+            original = original["result"]
+
+            for payload in original["chunk_lookup"].values():
+                require_authorized_document(
+                    payload["doc_id"],
+                    allowed_ids,
+                )
+
+            for doc_id in original.get("branch_doc_ids", {}).values():
+                require_authorized_document(
+                    doc_id,
+                    allowed_ids,
+                )
 
         ranked_ids = original["ranked_chunk_ids"]
 
         chunk_lookup = original["chunk_lookup"]
 
-        # Branch candidates may include IDs outside the fused
-        # ranking. Resolve their metadata through the same ACL.
-        branch_ids = list(dict.fromkeys(original["dense_ids"] + original["sparse_ids"]))
+        chunk_to_doc = original.get("branch_doc_ids")
 
-        missing_ids = [chunk_id for chunk_id in branch_ids if chunk_id not in chunk_lookup]
+        if chunk_to_doc is None:
+            # Branch candidates may include IDs outside the fused
+            # ranking. Resolve their metadata through the same ACL.
+            branch_ids = list(dict.fromkeys(original["dense_ids"] + original["sparse_ids"]))
 
-        branch_lookup = dict(chunk_lookup)
+            missing_ids = [chunk_id for chunk_id in branch_ids if chunk_id not in chunk_lookup]
 
-        if missing_ids:
-            branch_lookup.update(
-                self.retriever.fetch_authorized_chunks(
-                    missing_ids,
-                    allowed_ids,
-                    source_type,
+            branch_lookup = dict(chunk_lookup)
+
+            if missing_ids:
+                branch_lookup.update(
+                    self.retriever.fetch_authorized_chunks(
+                        missing_ids,
+                        allowed_ids,
+                        source_type,
+                    )
                 )
-            )
 
-        chunk_to_doc = {chunk_id: payload["doc_id"] for chunk_id, payload in branch_lookup.items()}
+            chunk_to_doc = {
+                chunk_id: payload["doc_id"] for chunk_id, payload in branch_lookup.items()
+            }
 
         rewrite_needed = should_rewrite(
             original["dense_ids"],
@@ -119,11 +151,12 @@ class RAGService:
                 rewritten["ranked_chunk_ids"],
             )
 
-            chunk_lookup = self.retriever.fetch_authorized_chunks(
-                ranked_ids,
-                allowed_ids,
-                source_type,
-            )
+            combined_lookup = {
+                **chunk_lookup,
+                **rewritten["chunk_lookup"],
+            }
+
+            chunk_lookup = {chunk_id: combined_lookup[chunk_id] for chunk_id in ranked_ids}
 
             rewrite_applied = True
 
@@ -155,6 +188,14 @@ class RAGService:
             "username": identity.username,
             "role": identity.role.value,
             "question": question,
+            "original_retrieval": {
+                "username": identity.username,
+                "role": identity.role.value,
+                "source_type": source_type,
+                "question": question,
+                "allowed_ids": allowed_ids,
+                "result": original,
+            },
             "rewrite_needed": rewrite_needed,
             "rewrite_applied": rewrite_applied,
             "context": context,
@@ -195,5 +236,20 @@ class RAGService:
                 citation["doc_id"],
                 allowed_ids,
             )
+
+        evidence_by_reference = {item["reference"]: item for item in evidence}
+
+        for citation in result["citations"]:
+            item = evidence_by_reference[citation["reference"]]
+
+            require_authorized_document(
+                item["doc_id"],
+                allowed_ids,
+            )
+
+            if citation["doc_id"] != item["doc_id"] or citation["chunk_id"] != item["chunk_id"]:
+                raise PermissionError("Citation evidence identity mismatch.")
+
+            citation["excerpt"] = item["text"][:1200]
 
         return result

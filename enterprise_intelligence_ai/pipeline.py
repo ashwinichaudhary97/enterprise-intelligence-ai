@@ -81,6 +81,7 @@ class RAGPipeline:
                     sparse_vector=sparse,
                     source_type=source_type,
                     rewritten_vectors=rewritten_vectors,
+                    original_retrieval=prepared["original_retrieval"],
                 )
 
             rewrite_ms = (time.perf_counter() - rewrite_started) * 1000
